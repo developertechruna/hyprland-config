@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Script de confirmación con Rofi para acciones críticas (Apagar, Reiniciar)
 
+exec 200>"/tmp/rofi_confirm_${USER}.lock"
+flock -n 200 || exit 0
+
 ACTION=$1
 if [ -z "$ACTION" ]; then
     echo "Uso: $0 [reboot|poweroff]"
@@ -26,17 +29,16 @@ esac
 
 NO_MSG="❌ No, cancelar"
 
-# Mostrar el menú en Rofi con un tema súper compacto
-CHOICE=$(echo -e "$YES_MSG\n$NO_MSG" | rofi -dmenu -i -p "$TITLE" -theme-str '
+# Mostrar el menú en Rofi con un tema súper compacto ("No, cancelar" por defecto)
+CHOICE=$(printf '%s\n%s\n' "$NO_MSG" "$YES_MSG" | rofi -dmenu -i -p "$TITLE" -theme-str '
     window {
-        width: 300px;
-        height: 130px;
+        width: 340px;
         border: 2px;
         border-color: #cba6f7;
         border-radius: 8px;
     }
     inputbar {
-        enabled: false;
+        children: [ prompt ];
     }
     listview {
         lines: 2;

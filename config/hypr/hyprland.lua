@@ -67,6 +67,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("bash ~/.config/hypr/set_gtk.sh")
     hl.exec_cmd("bash ~/.config/hypr/power_notify.sh")
 
+    -- Inhibir apagado directo por botón físico para pedir confirmación con Rofi
+    hl.exec_cmd("systemd-inhibit --what=handle-power-key --who='Hyprland' --why='Confirmar apagado con Rofi' --mode=block sleep infinity")
+
     -- Lanzador de aplicaciones residente (latencia cero)
     -- hl.exec_cmd("hyprlauncher -d")
 
@@ -241,6 +244,9 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"),      
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause || mpc toggle"), { locked = true })
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next || mpc next"),         { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous || mpc prev"),     { locked = true })
+
+-- Botón físico de apagado: pedir confirmación con Rofi en lugar de apagar directamente
+hl.bind("XF86PowerOff", hl.dsp.exec_cmd("bash ~/.config/rofi/confirm.sh poweroff"))
 
 -- Vista general de ventanas estilo Mission Control (Hymission, plugin nativo vía hyprpm)
 if hl.plugin.hymission then
