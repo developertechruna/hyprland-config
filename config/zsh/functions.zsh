@@ -123,7 +123,9 @@ setjdk() {
         system|sys|default|17)
             export JAVA_HOME=""
             unset MAVEN_HOME M2_HOME
-            export PATH="$(echo "$PATH" | tr ':' '\n' | grep -vE '/(Apps|opt)/(jdks|apache-maven)' | tr '\n' ':' | sed 's/:$//')"
+            path=(${path:#*/Apps/jdks/*})
+            path=(${path:#*/Apps/apache-maven-*})
+            export PATH
             echo "Restablecido a JDK y Maven del sistema."
             command -v java >/dev/null 2>&1 && java -version
             command -v mvn >/dev/null 2>&1 && mvn -version | head -n 1
@@ -152,19 +154,21 @@ setjdk() {
 
     if [[ -d "$target" ]]; then
         export JAVA_HOME="$target"
-        # Limpiar versiones previas de JDK y Maven en PATH
-        export PATH="$(echo "$PATH" | tr ':' '\n' | grep -vE '/(Apps|opt)/(jdks|apache-maven)' | tr '\n' ':' | sed 's/:$//')"
+        # Limpiar versiones previas de JDK y Maven en PATH usando arrays nativos de Zsh
+        path=(${path:#*/Apps/jdks/*})
+        path=(${path:#*/Apps/apache-maven-*})
         
         # Configurar Maven compatible si aplica
         if [[ -n "$target_mvn" && -d "$target_mvn" ]]; then
             export MAVEN_HOME="$target_mvn"
             export M2_HOME="$target_mvn"
-            export PATH="$MAVEN_HOME/bin:$PATH"
+            path=("$MAVEN_HOME/bin" $path)
         else
             unset MAVEN_HOME M2_HOME
         fi
 
-        export PATH="$JAVA_HOME/bin:$PATH"
+        path=("$JAVA_HOME/bin" $path)
+        export PATH
         echo "JAVA_HOME configurado a: $JAVA_HOME"
         [[ -n "$MAVEN_HOME" ]] && echo "MAVEN_HOME configurado a: $MAVEN_HOME"
         java -version

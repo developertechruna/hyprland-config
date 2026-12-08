@@ -21,28 +21,28 @@
         "zsh (JDK 8)": {
             "path": "zsh",
             "env": {
-                "JAVA_HOME": "${userHome}/Apps/jdks/jdk1.8.0_461",
-                "PATH": "${userHome}/Apps/jdks/jdk1.8.0_461/bin:${env:PATH}"
+                "JAVA_HOME": "${env:HOME}/Apps/jdks/jdk1.8.0_461",
+                "PATH": "${env:HOME}/Apps/jdks/jdk1.8.0_461/bin:${env:PATH}"
             },
             "icon": "coffee"
         },
         "zsh (JDK 7)": {
             "path": "zsh",
             "env": {
-                "JAVA_HOME": "${userHome}/Apps/jdks/jdk1.7.0_80",
-                "MAVEN_HOME": "${userHome}/Apps/apache-maven-3.2.5",
-                "M2_HOME": "${userHome}/Apps/apache-maven-3.2.5",
-                "PATH": "${userHome}/Apps/apache-maven-3.2.5/bin:${userHome}/Apps/jdks/jdk1.7.0_80/bin:${env:PATH}"
+                "JAVA_HOME": "${env:HOME}/Apps/jdks/jdk1.7.0_80",
+                "MAVEN_HOME": "${env:HOME}/Apps/apache-maven-3.2.5",
+                "M2_HOME": "${env:HOME}/Apps/apache-maven-3.2.5",
+                "PATH": "${env:HOME}/Apps/apache-maven-3.2.5/bin:${env:HOME}/Apps/jdks/jdk1.7.0_80/bin:${env:PATH}"
             },
             "icon": "coffee"
         },
         "zsh (JDK 6)": {
             "path": "zsh",
             "env": {
-                "JAVA_HOME": "${userHome}/Apps/jdks/jdk1.6.0_45",
-                "MAVEN_HOME": "${userHome}/Apps/apache-maven-3.2.5",
-                "M2_HOME": "${userHome}/Apps/apache-maven-3.2.5",
-                "PATH": "${userHome}/Apps/apache-maven-3.2.5/bin:${userHome}/Apps/jdks/jdk1.6.0_45/bin:${env:PATH}"
+                "JAVA_HOME": "${env:HOME}/Apps/jdks/jdk1.6.0_45",
+                "MAVEN_HOME": "${env:HOME}/Apps/apache-maven-3.2.5",
+                "M2_HOME": "${env:HOME}/Apps/apache-maven-3.2.5",
+                "PATH": "${env:HOME}/Apps/apache-maven-3.2.5/bin:${env:HOME}/Apps/jdks/jdk1.6.0_45/bin:${env:PATH}"
             },
             "icon": "coffee"
         },

@@ -8,4 +8,16 @@ StartupWMClass=Eclipse
 Type=Application
 Categories=Development;IDE;Java;
 StartupNotify=true
-MimeType=text/x-java;text/x-java-source;
+Actions=JDK8;JDK7;JDK6;
+
+[Desktop Action JDK8]
+Name=Eclipse con JDK 8 (Predeterminado)
+Exec=sh -c 'exec "$HOME/.local/bin/eclipse" 8 "$@"' sh %u
+
+[Desktop Action JDK7]
+Name=Eclipse con JDK 7
+Exec=sh -c 'exec "$HOME/.local/bin/eclipse" 7 "$@"' sh %u
+
+[Desktop Action JDK6]
+Name=Eclipse con JDK 6
+Exec=sh -c 'exec "$HOME/.local/bin/eclipse" 6 "$@"' sh %u

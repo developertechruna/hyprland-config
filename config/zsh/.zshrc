@@ -27,10 +27,22 @@ export QT_QPA_PLATFORM="wayland;xcb"
 export MPD_HOST="127.0.0.1"
 export MPD_PORT="6600"
 
-# Expansión de PATH para binarios locales y herramientas de desarrollo
-export PATH="$HOME/.local/bin:$HOME/bin:/usr/local/bin:$PATH"
-[[ -d "$HOME/.cargo/bin" ]] && export PATH="$HOME/.cargo/bin:$PATH"
-[[ -d "$HOME/go/bin" ]] && export PATH="$HOME/go/bin:$PATH"
+# Garantizar rutas estándar del sistema y directorios de usuario
+typeset -U path PATH
+path=(
+    "$HOME/.local/bin"
+    "$HOME/bin"
+    /usr/local/bin
+    /usr/bin
+    /bin
+    /usr/local/sbin
+    /usr/sbin
+    /sbin
+    $path
+)
+[[ -d "$HOME/.cargo/bin" ]] && path=("$HOME/.cargo/bin" $path)
+[[ -d "$HOME/go/bin" ]] && path=("$HOME/go/bin" $path)
+export PATH
 
 # Cargar configuración personal y de entorno si existe (~/.config/desktop/desktop.conf)
 [[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/desktop/desktop.conf" ]] && source "${XDG_CONFIG_HOME:-$HOME/.config}/desktop/desktop.conf"
@@ -97,7 +109,7 @@ else
     # Inicialización estándar de compinit con caché rápida si no se usa OMZ
     autoload -Uz compinit
     typeset -i updated_at=$(date +'%j' -r ~/.zcompdump 2>/dev/null || echo 0)
-    if [ $(date +'%j') != $updated_at ]; then
+    if [[ "$(date +'%j' 2>/dev/null)" != "$updated_at" ]]; then
         compinit -i
     else
         compinit -C -i

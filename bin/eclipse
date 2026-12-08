@@ -12,6 +12,52 @@ if [ -f "$CONFIG_FILE" ]; then
     source "$CONFIG_FILE"
 fi
 
+# 1. Determinar y configurar el JDK seleccionado para Eclipse
+JDK6_DIR="${JDK6_HOME:-$HOME/Apps/jdks/jdk1.6.0_45}"
+JDK7_DIR="${JDK7_HOME:-$HOME/Apps/jdks/jdk1.7.0_80}"
+JDK8_DIR="${JDK8_HOME:-$HOME/Apps/jdks/jdk1.8.0_461}"
+MAVEN32_DIR="${MAVEN_32_HOME:-$HOME/Apps/apache-maven-3.2.5}"
+
+SELECTED_JAVA=""
+case "$1" in
+    6|1.6|jdk6)
+        SELECTED_JAVA="$JDK6_DIR/bin/java"
+        export JAVA_HOME="$JDK6_DIR"
+        export MAVEN_HOME="$MAVEN32_DIR"
+        export M2_HOME="$MAVEN32_DIR"
+        export PATH="$MAVEN32_DIR/bin:$JDK6_DIR/bin:$PATH"
+        shift
+        ;;
+    7|1.7|jdk7)
+        SELECTED_JAVA="$JDK7_DIR/bin/java"
+        export JAVA_HOME="$JDK7_DIR"
+        export MAVEN_HOME="$MAVEN32_DIR"
+        export M2_HOME="$MAVEN32_DIR"
+        export PATH="$MAVEN32_DIR/bin:$JDK7_DIR/bin:$PATH"
+        shift
+        ;;
+    8|1.8|jdk8)
+        SELECTED_JAVA="$JDK8_DIR/bin/java"
+        export JAVA_HOME="$JDK8_DIR"
+        export PATH="$JDK8_DIR/bin:$PATH"
+        shift
+        ;;
+    *)
+        # Si ya viene JAVA_HOME en el entorno o perfiles
+        if [ -n "$JAVA_HOME" ] && [ -x "$JAVA_HOME/bin/java" ]; then
+            SELECTED_JAVA="$JAVA_HOME/bin/java"
+        elif [ -n "$ECLIPSE_JDK" ] && [ -x "$ECLIPSE_JDK/bin/java" ]; then
+            SELECTED_JAVA="$ECLIPSE_JDK/bin/java"
+            export JAVA_HOME="$ECLIPSE_JDK"
+            export PATH="$ECLIPSE_JDK/bin:$PATH"
+        elif [ -x "$JDK8_DIR/bin/java" ]; then
+            SELECTED_JAVA="$JDK8_DIR/bin/java"
+            export JAVA_HOME="$JDK8_DIR"
+            export PATH="$JDK8_DIR/bin:$PATH"
+        fi
+        ;;
+esac
+
 ECLIPSE_HOME="${ECLIPSE_HOME:-$HOME/Apps/eclipse}"
 ECLIPSE_BIN="${ECLIPSE_BIN:-$ECLIPSE_HOME/eclipse}"
 
@@ -40,4 +86,19 @@ if [ ! -x "$ECLIPSE_BIN" ]; then
     fi
 fi
 
-exec "$ECLIPSE_BIN" "$@"
+# Preparar argumentos de JVM (-vm debe ir antes de cualquier -vmargs en Eclipse)
+VM_ARGS=()
+if [ -n "$SELECTED_JAVA" ] && [ -x "$SELECTED_JAVA" ]; then
+    HAS_VM=false
+    for arg in "$@"; do
+        if [ "$arg" = "-vm" ]; then
+            HAS_VM=true
+            break
+        fi
+    done
+    if [ "$HAS_VM" = false ]; then
+        VM_ARGS=(-vm "$SELECTED_JAVA")
+    fi
+fi
+
+exec "$ECLIPSE_BIN" "${VM_ARGS[@]}" "$@"
