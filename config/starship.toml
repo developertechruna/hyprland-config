@@ -1,0 +1,2 @@
+# Tiempo máximo en milisegundos para escanear archivos en el directorio actual (por defecto: 30)
+scan_timeout = 200
