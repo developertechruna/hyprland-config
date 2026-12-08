@@ -1,4 +1,4 @@
--- Configuración moderna nativa de Hyprland (Lua API - Hyprland 0.56+)
+-- Configuración moderna nativa de Hyprland (Lua API - Hyprland 0.57.2)
 -- Ubicación destino: ~/.config/hypr/hyprland.lua
 -- Referencia oficial: https://wiki.hypr.land/Configuring/Start/
 
@@ -507,6 +507,21 @@ hl.window_rule({
     float = true,
     center = true,
     size = "480 600",
+})
+
+-- Xarchiver (gestor de archivos comprimidos y sus diálogos)
+hl.window_rule({
+    name = "xarchiver",
+    match = { class = "^([Xx]archiver)$" },
+    float = true,
+    center = true,
+})
+
+-- Abrir cada ventana nueva (no flotante) en un espacio de trabajo vacío del monitor actual
+hl.window_rule({
+    name = "new-window-empty-workspace",
+    match = { float = false },
+    workspace = "emptym",
 })
 
 -- Reglas de capas (Layer Rules para Waybar, Rofi, hyprlauncher y SwayNC)
