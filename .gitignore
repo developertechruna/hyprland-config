@@ -3,6 +3,8 @@
 .zcompdump*
 *.zwc
 .cache/
+__pycache__/
+*.py[cod]
 
 # Configuración y credenciales locales (privadas)
 desktop.conf
