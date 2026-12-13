@@ -172,6 +172,19 @@ else
     setsid waybar > /dev/null 2>&1 &
 fi
 
+# Reiniciar Dynamic Island (HyprPerch)
+if [ -x "$HOME/.local/bin/hyprperch" ]; then
+    echo "Reiniciando HyprPerch (Dynamic Island)..."
+    "$HOME/.local/bin/hyprperch" stop > /dev/null 2>&1 || true
+    setsid "$HOME/.local/bin/hyprperch" start > /dev/null 2>&1 &
+fi
+
+# Reiniciar dock inferior (nwg-dock-hyprland) si está instalado
+if command -v nwg-dock-hyprland > /dev/null 2>&1 && [ -f "$HOME/.config/hypr/launch_docks.py" ]; then
+    echo "Reiniciando dock inferior (nwg-dock-hyprland)..."
+    setsid python3 "$HOME/.config/hypr/launch_docks.py" > /dev/null 2>&1 &
+fi
+
 # Gestionar daemon de notificaciones (SwayNC / Mako)
 if command -v swaync > /dev/null 2>&1; then
     # Detener mako si está corriendo para evitar colisiones en D-Bus

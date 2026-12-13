@@ -18,10 +18,9 @@ window#waybar {
 }
 
 /* ==========================================
-   Contenedores de las 3 Islas Flotantes
+   Contenedores de las Islas Flotantes (el centro lo ocupa HyprPerch)
    ========================================== */
 .modules-left,
-.modules-center,
 .modules-right {
     background-color: rgba(24, 24, 37, 0.78);
     border: 1px solid rgba(205, 214, 244, 0.12);

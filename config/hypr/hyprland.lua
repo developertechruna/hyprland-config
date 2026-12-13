@@ -67,6 +67,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("bash ~/.config/hypr/set_gtk.sh")
     hl.exec_cmd("bash ~/.config/hypr/power_notify.sh")
 
+    -- Dynamic Island interactiva (HyprPerch)
+    hl.exec_cmd("~/.local/bin/hyprperch")
+
     -- Inhibir apagado directo por botón físico para pedir confirmación con Rofi
     hl.exec_cmd("systemd-inhibit --what=handle-power-key --who='Hyprland' --why='Confirmar apagado con Rofi' --mode=block sleep infinity")
 
@@ -187,6 +190,7 @@ hl.bind(mainMod .. " + D",        hl.dsp.exec_cmd("rofi -show drun"))
 hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd("nwg-drawer"))
 hl.bind(mainMod .. " + M",        hl.dsp.exec_cmd("nwg-drawer"))
 hl.bind(mainMod .. " + A",        hl.dsp.exec_cmd("python3 ~/.config/hypr/toggle_dock.py"))
+hl.bind(mainMod .. " + I",        hl.dsp.exec_cmd("~/.local/bin/hyprperch toggle"))
 hl.bind(mainMod .. " + Escape",   hl.dsp.exec_cmd("wlogout"))
 hl.bind(mainMod .. " + P",        hl.dsp.exec_cmd("cliphist list | rofi -dmenu | cliphist decode | wl-copy"))
 hl.bind(mainMod .. " + N",        hl.dsp.exec_cmd("swaync-client -t -sw"))
@@ -730,4 +734,15 @@ hl.layer_rule({
     match = { namespace = "^(swaync.*)$" },
     blur = true,
     ignore_alpha = 0.5,
+})
+hl.layer_rule({
+    name = "hyprperch-noanim",
+    match = { namespace = "^(hyprperch)$" },
+    no_anim = true,
+})
+hl.layer_rule({
+    name = "nwg-dock-blur",
+    match = { namespace = "^(nwg-dock)$" },
+    blur = true,
+    ignore_alpha = 0.45,
 })
