@@ -18,6 +18,7 @@ from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango
 
 from modules.shelf import make_file_drop_target
 from services.converter import convert_file_async, get_target_formats
+from services.i18n import tr
 from services.recorder import RECORDINGS_DIR, SCREENSHOTS_DIR, CaptureService
 
 
@@ -72,7 +73,7 @@ class ToolsModule(Gtk.Box):
 
         # Cabecera Screenshot
         hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        lbl_title = Gtk.Label(label="Screenshot")
+        lbl_title = Gtk.Label(label=tr("tools_screenshot"))
         lbl_title.add_css_class("tool-card-title")
         lbl_title.set_xalign(0)
 
@@ -84,7 +85,7 @@ class ToolsModule(Gtk.Box):
 
         btn_dir = Gtk.Button(label="󰉋")
         btn_dir.add_css_class("tool-folder-btn")
-        btn_dir.set_tooltip_text("Abrir carpeta de capturas")
+        btn_dir.set_tooltip_text(tr("tools_open_shots"))
         btn_dir.connect(
             "clicked",
             lambda *_: (SCREENSHOTS_DIR.mkdir(parents=True, exist_ok=True), _open_path(SCREENSHOTS_DIR)),
@@ -100,18 +101,18 @@ class ToolsModule(Gtk.Box):
         cap_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         cap_row.set_homogeneous(True)
 
-        btn_area = Gtk.Button(label="󰆞  Area")
+        btn_area = Gtk.Button(label=tr("tools_area"))
         btn_area.add_css_class("tool-pill-btn")
-        btn_area.set_tooltip_text("Clic: capturar área | Clic derecho: editar con Swappy")
+        btn_area.set_tooltip_text(tr("tools_area_tip"))
         btn_area.connect("clicked", lambda *_: self._take_shot("area", edit=False))
         area_rc = Gtk.GestureClick.new()
         area_rc.set_button(3)
         area_rc.connect("pressed", lambda *_: self._take_shot("area", edit=True))
         btn_area.add_controller(area_rc)
 
-        btn_screen = Gtk.Button(label="󰍹  Screen")
+        btn_screen = Gtk.Button(label=tr("tools_screen"))
         btn_screen.add_css_class("tool-pill-btn")
-        btn_screen.set_tooltip_text("Capturar pantalla completa")
+        btn_screen.set_tooltip_text(tr("tools_screen_tip"))
         btn_screen.connect("clicked", lambda *_: self._take_shot("screen", edit=False))
 
         cap_row.append(btn_area)
@@ -120,7 +121,7 @@ class ToolsModule(Gtk.Box):
 
         # Sección Grabación de pantalla
         rec_hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        lbl_rec = Gtk.Label(label="Grabar pantalla")
+        lbl_rec = Gtk.Label(label=tr("tools_record_hdr"))
         lbl_rec.add_css_class("tool-sub-title")
         lbl_rec.set_xalign(0)
 
@@ -130,12 +131,12 @@ class ToolsModule(Gtk.Box):
         self._btn_audio = Gtk.ToggleButton(label="󰕾")
         self._btn_audio.add_css_class("tool-mini-toggle")
         self._btn_audio.set_active(True)
-        self._btn_audio.set_tooltip_text("Incluir audio del sistema")
+        self._btn_audio.set_tooltip_text(tr("tools_audio_tip"))
         self._btn_audio.connect("toggled", self._on_audio_toggled)
 
         btn_rec_dir = Gtk.Button(label="󰉋")
         btn_rec_dir.add_css_class("tool-folder-btn")
-        btn_rec_dir.set_tooltip_text("Abrir carpeta de grabaciones")
+        btn_rec_dir.set_tooltip_text(tr("tools_open_recs"))
         btn_rec_dir.connect(
             "clicked",
             lambda *_: (RECORDINGS_DIR.mkdir(parents=True, exist_ok=True), _open_path(RECORDINGS_DIR)),
@@ -154,22 +155,22 @@ class ToolsModule(Gtk.Box):
         rec_idle = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         rec_idle.set_homogeneous(True)
 
-        btn_rec_area = Gtk.Button(label="●  Área")
+        btn_rec_area = Gtk.Button(label=tr("tools_rec_area"))
         btn_rec_area.add_css_class("tool-pill-btn")
         btn_rec_area.add_css_class("rec-btn")
-        btn_rec_area.set_tooltip_text("Grabar región de pantalla")
+        btn_rec_area.set_tooltip_text(tr("tools_rec_area_tip"))
         btn_rec_area.connect("clicked", lambda *_: self._start_rec("area"))
 
-        btn_rec_screen = Gtk.Button(label="●  Pantalla")
+        btn_rec_screen = Gtk.Button(label=tr("tools_rec_screen"))
         btn_rec_screen.add_css_class("tool-pill-btn")
         btn_rec_screen.add_css_class("rec-btn")
-        btn_rec_screen.set_tooltip_text("Grabar pantalla completa")
+        btn_rec_screen.set_tooltip_text(tr("tools_rec_screen_tip"))
         btn_rec_screen.connect("clicked", lambda *_: self._start_rec("screen"))
 
         rec_idle.append(btn_rec_area)
         rec_idle.append(btn_rec_screen)
 
-        self._btn_rec_stop = Gtk.Button(label="■  Detener  00:00")
+        self._btn_rec_stop = Gtk.Button(label=tr("tools_rec_stop", mm=0, ss=0))
         self._btn_rec_stop.add_css_class("tool-pill-btn")
         self._btn_rec_stop.add_css_class("rec-active")
         self._btn_rec_stop.connect("clicked", lambda *_: self.stop_recording())
@@ -196,7 +197,7 @@ class ToolsModule(Gtk.Box):
     def _on_shot_done(self, out_path: str | None) -> None:
         if out_path:
             self.refresh_thumbnails()
-            self._show_osd("📸 Captura lista", 2.4)
+            self._show_osd(tr("tools_osd_shot"), 2.4)
 
     def _start_rec(self, mode: str) -> None:
         self._capture.start_recording(mode, self._with_audio, self._collapse_island)
@@ -207,14 +208,14 @@ class ToolsModule(Gtk.Box):
     def _on_capture_state(self, active: bool, elapsed: int, saved_path: str | None) -> None:
         if active:
             mm, ss = elapsed // 60, elapsed % 60
-            self._btn_rec_stop.set_label(f"■  Detener  {mm:02d}:{ss:02d}")
+            self._btn_rec_stop.set_label(tr("tools_rec_stop", mm=mm, ss=ss))
             self._rec_stack.set_visible_child_name("recording")
         else:
-            self._btn_rec_stop.set_label("■  Detener  00:00")
+            self._btn_rec_stop.set_label(tr("tools_rec_stop", mm=0, ss=0))
             self._rec_stack.set_visible_child_name("idle")
             if saved_path:
                 self.refresh_thumbnails()
-                self._show_osd("🎬 Grabación guardada", 2.6)
+                self._show_osd(tr("tools_osd_rec"), 2.6)
         self._on_rec_badge(active, elapsed)
 
     def refresh_thumbnails(self) -> None:
@@ -251,7 +252,7 @@ class ToolsModule(Gtk.Box):
         overlay.add_css_class("thumb-slot")
         overlay.set_overflow(Gtk.Overflow.HIDDEN)
         overlay.set_size_request(110, 56)
-        overlay.set_tooltip_text(f"{Path(file_path).name}\nClic: abrir | Arrastra para compartir")
+        overlay.set_tooltip_text(tr("tools_thumb_tip", name=Path(file_path).name))
 
         if preview_path and Path(preview_path).is_file():
             pic = Gtk.Picture()
@@ -311,7 +312,7 @@ class ToolsModule(Gtk.Box):
         self._conv_card.set_hexpand(True)
 
         hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        lbl_title = Gtk.Label(label="Convert files")
+        lbl_title = Gtk.Label(label=tr("tools_convert"))
         lbl_title.add_css_class("tool-card-title")
         lbl_title.set_xalign(0)
 
@@ -321,7 +322,7 @@ class ToolsModule(Gtk.Box):
         self._btn_conv_clear = Gtk.Button(label="✕")
         self._btn_conv_clear.add_css_class("tool-folder-btn")
         self._btn_conv_clear.set_visible(False)
-        self._btn_conv_clear.set_tooltip_text("Quitar archivo")
+        self._btn_conv_clear.set_tooltip_text(tr("tools_clear_file"))
         self._btn_conv_clear.connect("clicked", lambda *_: self._clear_conv_file())
 
         hdr.append(lbl_title)
@@ -349,10 +350,10 @@ class ToolsModule(Gtk.Box):
 
         lbl_ico = Gtk.Label(label="󰈔")
         lbl_ico.add_css_class("pill-media-dot")
-        lbl_hint = Gtk.Label(label="Arrastra un archivo aquí")
+        lbl_hint = Gtk.Label(label=tr("tools_drop_hint"))
         lbl_hint.add_css_class("section-muted")
 
-        btn_pick = Gtk.Button(label="Elegir archivo…")
+        btn_pick = Gtk.Button(label=tr("tools_pick_btn"))
         btn_pick.add_css_class("format-pill")
         btn_pick.set_halign(Gtk.Align.CENTER)
         btn_pick.connect("clicked", lambda *_: self._pick_conv_file())
@@ -371,7 +372,7 @@ class ToolsModule(Gtk.Box):
         self._lbl_conv_name.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
         self._lbl_conv_name.set_max_width_chars(24)
 
-        self._btn_conv_status = Gtk.Button(label="Make it...")
+        self._btn_conv_status = Gtk.Button(label=tr("tools_make_it"))
         self._btn_conv_status.add_css_class("convert-sub")
         self._btn_conv_status.set_halign(Gtk.Align.START)
         self._btn_conv_status.connect("clicked", self._on_status_clicked)
@@ -405,7 +406,7 @@ class ToolsModule(Gtk.Box):
 
     def _pick_conv_file(self) -> None:
         dialog = Gtk.FileDialog()
-        dialog.set_title("Elegir archivo para convertir")
+        dialog.set_title(tr("tools_pick_title"))
         self._on_drag_state(True)
         # No pasar la ventana layer-shell como parent (zxdg_exporter_v2 desconecta Wayland)
         dialog.open(None, None, self._on_file_picked)
@@ -436,9 +437,9 @@ class ToolsModule(Gtk.Box):
 
         formats = get_target_formats(path)
         if not formats:
-            self._btn_conv_status.set_label("Formato sin destinos compatibles")
+            self._btn_conv_status.set_label(tr("tools_no_formats"))
         else:
-            self._btn_conv_status.set_label("Make it...")
+            self._btn_conv_status.set_label(tr("tools_make_it"))
             for fmt in formats:
                 btn = Gtk.Button(label=fmt)
                 btn.add_css_class("format-pill")
@@ -460,7 +461,7 @@ class ToolsModule(Gtk.Box):
             return
         self._conv_busy = True
         self._conv_out = None
-        self._btn_conv_status.set_label(f"Convirtiendo a {target_fmt}...")
+        self._btn_conv_status.set_label(tr("tools_converting", fmt=target_fmt))
         self._set_format_buttons_sensitive(False)
         convert_file_async(self._conv_src, target_fmt, self._on_convert_done)
 
@@ -471,11 +472,11 @@ class ToolsModule(Gtk.Box):
             self._conv_out = payload
             out_name = Path(payload).name
             self._btn_conv_status.set_label(f"✓ {out_name}")
-            self._btn_conv_status.set_tooltip_text(f"Clic para abrir {payload}")
+            self._btn_conv_status.set_tooltip_text(tr("tools_open_output_tip", path=payload))
             self._show_osd(f"✓ {out_name}", 2.6)
         else:
             self._conv_out = None
-            short_err = payload.splitlines()[0][:38] if payload else "Error al convertir"
+            short_err = payload.splitlines()[0][:38] if payload else tr("tools_convert_err")
             self._btn_conv_status.set_label(f"✕ {short_err}")
 
     def _set_format_buttons_sensitive(self, sensitive: bool) -> None:

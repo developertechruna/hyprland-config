@@ -9,6 +9,8 @@ import gi
 gi.require_version("Gtk", "4.0")
 from gi.repository import GLib, Gtk
 
+from services.i18n import tr
+
 NOTES_FILE = Path.home() / ".local" / "share" / "hyprperch" / "notes.md"
 
 
@@ -23,12 +25,12 @@ class NotesModule(Gtk.Box):
 
     def _build_ui(self) -> None:
         hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        title = Gtk.Label(label="Notas rápidas")
+        title = Gtk.Label(label=tr("notes_title"))
         title.set_xalign(0.0)
         title.set_hexpand(True)
         title.add_css_class("music-artist")
 
-        self._lbl_status = Gtk.Label(label="Guardado automático")
+        self._lbl_status = Gtk.Label(label=tr("notes_autosave"))
         self._lbl_status.add_css_class("section-muted")
 
         hdr.append(title)
@@ -57,7 +59,7 @@ class NotesModule(Gtk.Box):
             pass
 
     def _schedule_save(self) -> None:
-        self._lbl_status.set_text("Editando...")
+        self._lbl_status.set_text(tr("notes_editing"))
         if self._save_timer_id:
             GLib.source_remove(self._save_timer_id)
         self._save_timer_id = GLib.timeout_add(400, self._flush_save)
@@ -69,7 +71,7 @@ class NotesModule(Gtk.Box):
         try:
             NOTES_FILE.parent.mkdir(parents=True, exist_ok=True)
             NOTES_FILE.write_text(text, encoding="utf-8")
-            self._lbl_status.set_text("Guardado automático ✓")
+            self._lbl_status.set_text(tr("notes_saved"))
         except Exception:
-            self._lbl_status.set_text("Error al guardar")
+            self._lbl_status.set_text(tr("notes_error"))
         return False

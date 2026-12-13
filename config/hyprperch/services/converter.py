@@ -14,6 +14,8 @@ import gi
 gi.require_version("GLib", "2.0")
 from gi.repository import GLib
 
+from services.i18n import tr
+
 DOC_EXTS = {".docx", ".doc", ".odt", ".rtf", ".txt", ".md", ".html"}
 SHEET_EXTS = {".xlsx", ".xls", ".ods", ".csv"}
 SLIDE_EXTS = {".pptx", ".ppt", ".odp"}
@@ -113,7 +115,7 @@ def _unique_dest_path(src: Path, target_label: str) -> Path:
 def _run_libreoffice(src: Path, fmt_filter: str, outdir: Path) -> Path:
     soffice = shutil.which("soffice") or shutil.which("libreoffice")
     if not soffice:
-        raise RuntimeError("libreoffice no está instalado")
+        raise RuntimeError(tr("conv_no_lo"))
     cmd = [
         soffice,
         "--headless",
@@ -126,7 +128,7 @@ def _run_libreoffice(src: Path, fmt_filter: str, outdir: Path) -> Path:
     ]
     res = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
     if res.returncode != 0:
-        err = res.stderr.strip() or res.stdout.strip() or "Error en LibreOffice"
+        err = res.stderr.strip() or res.stdout.strip() or tr("conv_lo_err")
         raise RuntimeError(err)
 
     target_ext = "." + fmt_filter.split(":", 1)[0].lower()
@@ -137,13 +139,13 @@ def _run_libreoffice(src: Path, fmt_filter: str, outdir: Path) -> Path:
     for cand in outdir.iterdir():
         if cand.is_file() and cand.stat().st_size > 0:
             return cand
-    raise RuntimeError("LibreOffice no generó archivo de salida")
+    raise RuntimeError(tr("conv_lo_empty"))
 
 
 def _pdf_to_raster(pdf_path: Path, target_label: str, outdir: Path) -> Path:
     pdftoppm = shutil.which("pdftoppm")
     if not pdftoppm:
-        raise RuntimeError("pdftoppm no está instalado")
+        raise RuntimeError(tr("conv_no_pdftoppm"))
     flag = "-png" if target_label == "PNG" else "-jpeg"
     ext = ".png" if target_label == "PNG" else ".jpg"
     stem = outdir / "page_out"
@@ -154,19 +156,19 @@ def _pdf_to_raster(pdf_path: Path, target_label: str, outdir: Path) -> Path:
         timeout=45,
     )
     if res.returncode != 0:
-        raise RuntimeError(res.stderr.strip() or "Error en pdftoppm")
+        raise RuntimeError(res.stderr.strip() or tr("conv_pdftoppm_err"))
     out = outdir / f"page_out{ext}"
     if not out.is_file() or out.stat().st_size == 0:
-        raise RuntimeError("pdftoppm no generó imagen de salida")
+        raise RuntimeError(tr("conv_pdftoppm_empty"))
     return out
 
 
 def _convert_sync(src_path: str, target_label: str) -> str:
     src = Path(src_path)
     if not src.is_file():
-        raise RuntimeError("El archivo origen no existe")
+        raise RuntimeError(tr("conv_missing_src"))
     if target_label not in EXT_MAP:
-        raise RuntimeError(f"Formato no soportado: {target_label}")
+        raise RuntimeError(tr("conv_unsupported_fmt", fmt=target_label))
 
     ext = src.suffix.lower()
     dst = _unique_dest_path(src, target_label)
@@ -183,7 +185,7 @@ def _convert_sync(src_path: str, target_label: str) -> str:
 
             fmt_filter = OFFICE_FILTER.get(target_label)
             if not fmt_filter:
-                raise RuntimeError(f"Conversión no soportada: {target_label}")
+                raise RuntimeError(tr("conv_unsupported_conv", fmt=target_label))
             converted = _run_libreoffice(src, fmt_filter, tmpdir)
             shutil.move(str(converted), str(dst))
             return str(dst)
@@ -192,7 +194,7 @@ def _convert_sync(src_path: str, target_label: str) -> str:
             if target_label == "Text":
                 pdftotext = shutil.which("pdftotext")
                 if not pdftotext:
-                    raise RuntimeError("pdftotext no está instalado")
+                    raise RuntimeError(tr("conv_no_pdftotext"))
                 res = subprocess.run(
                     [pdftotext, str(src), str(dst)],
                     capture_output=True,
@@ -200,7 +202,7 @@ def _convert_sync(src_path: str, target_label: str) -> str:
                     timeout=30,
                 )
                 if res.returncode != 0 or not dst.is_file():
-                    raise RuntimeError(res.stderr.strip() or "Error en pdftotext")
+                    raise RuntimeError(res.stderr.strip() or tr("conv_pdftotext_err"))
                 return str(dst)
 
             if target_label in {"PNG", "JPG"}:
@@ -211,7 +213,7 @@ def _convert_sync(src_path: str, target_label: str) -> str:
         if ext in IMAGE_EXTS:
             magick = shutil.which("magick") or shutil.which("convert")
             if not magick:
-                raise RuntimeError("ImageMagick (magick) no está instalado")
+                raise RuntimeError(tr("conv_no_magick"))
             cmd = [magick, f"{src}[0]"]
             if target_label == "JPG":
                 cmd.extend(["-background", "white", "-alpha", "remove", "-alpha", "off"])
@@ -222,13 +224,13 @@ def _convert_sync(src_path: str, target_label: str) -> str:
             if res.returncode != 0 or not dst.is_file() or dst.stat().st_size == 0:
                 if dst.exists():
                     dst.unlink(missing_ok=True)
-                raise RuntimeError(res.stderr.strip() or "Error convirtiendo imagen")
+                raise RuntimeError(res.stderr.strip() or tr("conv_img_err"))
             return str(dst)
 
         if ext in VIDEO_EXTS or ext in AUDIO_EXTS:
             ffmpeg = shutil.which("ffmpeg")
             if not ffmpeg:
-                raise RuntimeError("ffmpeg no está instalado")
+                raise RuntimeError(tr("conv_no_ffmpeg"))
             cmd = [ffmpeg, "-y", "-loglevel", "error", "-i", str(src)]
             if target_label == "GIF":
                 cmd.extend(["-vf", "fps=12,scale=640:-1:flags=lanczos", "-loop", "0"])
@@ -239,10 +241,10 @@ def _convert_sync(src_path: str, target_label: str) -> str:
             if res.returncode != 0 or not dst.is_file() or dst.stat().st_size == 0:
                 if dst.exists():
                     dst.unlink(missing_ok=True)
-                raise RuntimeError(res.stderr.strip() or "Error convirtiendo multimedia")
+                raise RuntimeError(res.stderr.strip() or tr("conv_media_err"))
             return str(dst)
 
-    raise RuntimeError("Tipo de archivo no compatible")
+    raise RuntimeError(tr("conv_incompatible"))
 
 
 def convert_file_async(

@@ -17,6 +17,8 @@ import gi
 gi.require_version("GLib", "2.0")
 from gi.repository import GLib
 
+from services.i18n import tr
+
 SCREENSHOTS_DIR = Path.home() / "Pictures" / "Screenshots"
 RECORDINGS_DIR = Path.home() / "Videos" / "Recordings"
 THUMB_CACHE_DIR = Path.home() / ".cache" / "hyprperch" / "thumbs"
@@ -154,7 +156,7 @@ class CaptureService:
         geom: str | None = None
         if mode == "area":
             if not shutil.which("slurp"):
-                _notify("Error de captura", "slurp no está instalado")
+                _notify(tr("rec_err_title"), tr("rec_missing_slurp"))
                 GLib.idle_add(done_cb, None)
                 return
             try:
@@ -173,7 +175,7 @@ class CaptureService:
                 return
 
         if not shutil.which("grim"):
-            _notify("Error de captura", "grim no está instalado")
+            _notify(tr("rec_err_title"), tr("rec_missing_grim"))
             GLib.idle_add(done_cb, None)
             return
 
@@ -216,8 +218,8 @@ class CaptureService:
                 pass
         else:
             _notify(
-                "Captura guardada",
-                f"{out_path.name} (copiada al portapapeles)",
+                tr("rec_shot_title"),
+                tr("rec_shot_body", name=out_path.name),
                 icon=str(out_path),
             )
 
@@ -247,16 +249,16 @@ class CaptureService:
                             start_new_session=True,
                         )
                         _notify(
-                            "Abriendo Kooha",
-                            "Instala wf-recorder para grabación integrada",
+                            tr("rec_kooha_title"),
+                            tr("rec_kooha_body"),
                             icon="camera-video",
                         )
                     except Exception:
-                        _notify("Grabador no disponible", "No se pudo abrir Kooha ni wf-recorder")
+                        _notify(tr("rec_unavailable_title"), tr("rec_unavailable_body"))
                 else:
                     _notify(
-                        "wf-recorder requerido",
-                        "Instala wf-recorder o kooha para grabar pantalla",
+                        tr("rec_required_title"),
+                        tr("rec_required_body"),
                         icon="camera-video",
                     )
                 return False
@@ -303,7 +305,7 @@ class CaptureService:
         geom: str | None = None
         if mode == "area":
             if not shutil.which("slurp"):
-                _notify("Error al grabar", "slurp no está instalado", icon="camera-video")
+                _notify(tr("rec_start_err_title"), tr("rec_missing_slurp"), icon="camera-video")
                 return
             try:
                 res = subprocess.run(
@@ -341,10 +343,10 @@ class CaptureService:
                         pass
                 if out_path.exists():
                     out_path.unlink(missing_ok=True)
-                _notify("Error al grabar", err or "wf-recorder finalizó inesperadamente", icon="camera-video")
+                _notify(tr("rec_start_err_title"), err or tr("rec_wf_failed"), icon="camera-video")
                 return
         except Exception as exc:
-            _notify("Error al grabar", str(exc), icon="camera-video")
+            _notify(tr("rec_start_err_title"), str(exc), icon="camera-video")
             return
 
         with self._lock:
@@ -422,7 +424,7 @@ class CaptureService:
         if out_path is not None and out_path.is_file() and out_path.stat().st_size > 0:
             saved_str = str(out_path)
             _generate_video_thumb(out_path)
-            _notify("Grabación guardada", out_path.name, icon="camera-video")
+            _notify(tr("rec_saved_title"), out_path.name, icon="camera-video")
 
         GLib.idle_add(self._on_state_changed, False, 0, saved_str)
 

@@ -16,6 +16,8 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, GObject, Gtk, Pango
 
+from services.i18n import tr
+
 SHELF_STORE = Path.home() / ".local" / "share" / "hyprperch" / "shelf.json"
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".svg", ".ico"}
 ALL_DROP_ACTIONS = Gdk.DragAction.COPY | Gdk.DragAction.MOVE | Gdk.DragAction.LINK
@@ -114,22 +116,22 @@ class ShelfModule(Gtk.Box):
 
     def _build_ui(self) -> None:
         header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        self._lbl_count = Gtk.Label(label="0 en el estante")
+        self._lbl_count = Gtk.Label(label=tr("shelf_count", n=0))
         self._lbl_count.set_xalign(0.0)
         self._lbl_count.set_hexpand(True)
         self._lbl_count.add_css_class("music-artist")
         header.append(self._lbl_count)
 
-        self._btn_copy = Gtk.Button(label="Copy")
+        self._btn_copy = Gtk.Button(label=tr("shelf_copy"))
         self._btn_copy.add_css_class("icon-btn")
         self._btn_copy.add_css_class("accent")
         self._btn_copy.connect("clicked", lambda *_: self._set_mode("copy"))
 
-        self._btn_move = Gtk.Button(label="Move")
+        self._btn_move = Gtk.Button(label=tr("shelf_move"))
         self._btn_move.add_css_class("icon-btn")
         self._btn_move.connect("clicked", lambda *_: self._set_mode("move"))
 
-        self._btn_clear = Gtk.Button(label="Clear")
+        self._btn_clear = Gtk.Button(label=tr("shelf_clear"))
         self._btn_clear.add_css_class("icon-btn")
         self._btn_clear.add_css_class("danger")
         self._btn_clear.connect("clicked", lambda *_: self.clear())
@@ -148,7 +150,7 @@ class ShelfModule(Gtk.Box):
         self._empty_box.set_valign(Gtk.Align.CENTER)
         lbl_icon = Gtk.Label(label="󰆓")
         lbl_icon.add_css_class("pill-media-dot")
-        lbl_hint = Gtk.Label(label="Suelta archivos aquí para guardarlos y arrastrarlos luego")
+        lbl_hint = Gtk.Label(label=tr("shelf_empty_hint"))
         lbl_hint.add_css_class("section-muted")
         self._empty_box.append(lbl_icon)
         self._empty_box.append(lbl_hint)
@@ -237,7 +239,7 @@ class ShelfModule(Gtk.Box):
         # Filtrar inexistentes
         self._items = [p for p in self._items if os.path.exists(p)]
         count = len(self._items)
-        self._lbl_count.set_text(f"{count} en el estante")
+        self._lbl_count.set_text(tr("shelf_count", n=count))
         self._on_count_changed(count)
 
         if count == 0:

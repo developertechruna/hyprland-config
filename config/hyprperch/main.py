@@ -16,6 +16,7 @@ gi.require_version("Gtk4LayerShell", "1.0")
 from gi.repository import Gio, Gtk, Gtk4LayerShell
 
 from island_window import IslandWindow
+from services.i18n import init_locale, tr
 
 PID_FILE = Path(f"/tmp/hyprperch_{os.environ.get('USER', 'user')}.pid")
 
@@ -34,7 +35,7 @@ class HyprPerchApp(Gtk.Application):
         if self._win is None:
             if not Gtk4LayerShell.is_supported():
                 print(
-                    "ERROR: gtk4-layer-shell no está activo (ejecuta vía bin/hyprperch con LD_PRELOAD).",
+                    tr("layer_shell_error"),
                     file=sys.stderr,
                 )
                 self.quit()
@@ -44,6 +45,7 @@ class HyprPerchApp(Gtk.Application):
 
 
 def main() -> int:
+    init_locale()
     PID_FILE.write_text(str(os.getpid()), encoding="utf-8")
     app = HyprPerchApp()
     try:

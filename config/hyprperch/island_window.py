@@ -25,6 +25,7 @@ from modules.music import MusicModule
 from modules.notes import NotesModule
 from modules.shelf import ShelfModule, make_file_drop_target
 from modules.tools import ToolsModule
+from services.i18n import tr
 
 CSS_PATH = Path(__file__).resolve().parent / "style.css"
 ISLAND_WIDTH = 556
@@ -35,12 +36,12 @@ class IslandWindow(Gtk.ApplicationWindow):
     """Dynamic Island superior con ancho fijo centrado, hover, DnD y detección fullscreen."""
 
     TABS = (
-        ("music", "󰝚  Música"),
-        ("shelf", "󰆓  Shelf"),
-        ("calendar", "󰃭  Agenda"),
-        ("tools", "󰖷  Tools"),
-        ("clipboard", "󰅌  Clip"),
-        ("notes", "󰎞  Notas"),
+        ("music", "tab_music"),
+        ("shelf", "tab_shelf"),
+        ("calendar", "tab_calendar"),
+        ("tools", "tab_tools"),
+        ("clipboard", "tab_clipboard"),
+        ("notes", "tab_notes"),
     )
 
     def __init__(self, app: Gtk.Application) -> None:
@@ -114,7 +115,7 @@ class IslandWindow(Gtk.ApplicationWindow):
 
         self._btn_rec_badge = Gtk.Button(label="● 00:00")
         self._btn_rec_badge.add_css_class("pill-rec-badge")
-        self._btn_rec_badge.set_tooltip_text("Clic para detener grabación")
+        self._btn_rec_badge.set_tooltip_text(tr("rec_pill_tooltip"))
         self._btn_rec_badge.set_visible(False)
         self._btn_rec_badge.connect("clicked", lambda *_: self._stop_rec_from_pill())
 
@@ -158,8 +159,8 @@ class IslandWindow(Gtk.ApplicationWindow):
         tabs_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=3)
         tabs_row.add_css_class("tabs-bar")
 
-        for tab_id, label in self.TABS:
-            btn = Gtk.Button(label=label)
+        for tab_id, label_key in self.TABS:
+            btn = Gtk.Button(label=tr(label_key))
             btn.add_css_class("tab-btn")
             btn.connect("clicked", lambda *_, tid=tab_id: self.switch_tab(tid))
             tabs_row.append(btn)
@@ -172,11 +173,12 @@ class IslandWindow(Gtk.ApplicationWindow):
         self._btn_pin = Gtk.Button(label="󰐃")
         self._btn_pin.add_css_class("icon-btn")
         self._btn_pin.add_css_class("pin-btn")
-        self._btn_pin.set_tooltip_text("Fijar isla abierta (SUPER+I)")
+        self._btn_pin.set_tooltip_text(tr("pin_tooltip"))
         self._btn_pin.connect("clicked", lambda *_: self._set_pinned(not self._pinned))
 
         btn_close = Gtk.Button(label="✕")
         btn_close.add_css_class("icon-btn")
+        btn_close.set_tooltip_text(tr("close_tooltip"))
         btn_close.connect("clicked", lambda *_: self._collapse_and_unpin())
 
         tabs_row.append(self._btn_pin)

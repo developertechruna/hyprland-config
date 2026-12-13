@@ -11,6 +11,8 @@ import gi
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk, Pango
 
+from services.i18n import tr
+
 PINS_STORE = Path.home() / ".local" / "share" / "hyprperch" / "clipboard_pins.json"
 
 
@@ -30,20 +32,20 @@ class ClipboardModule(Gtk.Box):
     def _build_ui(self) -> None:
         top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         self._search = Gtk.SearchEntry()
-        self._search.set_placeholder_text("Buscar en portapapeles...")
+        self._search.set_placeholder_text(tr("clip_search_placeholder"))
         self._search.set_hexpand(True)
         self._search.add_css_class("dark-entry")
         self._search.connect("search-changed", lambda *_: self._render_list())
 
         btn_ref = Gtk.Button(label="󰑐")
         btn_ref.add_css_class("icon-btn")
-        btn_ref.set_tooltip_text("Actualizar historial")
+        btn_ref.set_tooltip_text(tr("clip_refresh_tip"))
         btn_ref.connect("clicked", lambda *_: self.refresh())
 
         btn_wipe = Gtk.Button(label="󰃢")
         btn_wipe.add_css_class("icon-btn")
         btn_wipe.add_css_class("danger")
-        btn_wipe.set_tooltip_text("Limpiar historial (conserva fijados)")
+        btn_wipe.set_tooltip_text(tr("clip_clear_tip"))
         btn_wipe.connect("clicked", lambda *_: self._wipe_history())
 
         top.append(self._search)
@@ -97,7 +99,7 @@ class ClipboardModule(Gtk.Box):
             shown += 1
 
         if shown == 0:
-            lbl = Gtk.Label(label="No hay elementos en el portapapeles")
+            lbl = Gtk.Label(label=tr("clip_empty"))
             lbl.add_css_class("section-muted")
             lbl.set_margin_top(18)
             self._list_box.append(lbl)
@@ -109,7 +111,7 @@ class ClipboardModule(Gtk.Box):
         btn_copy = Gtk.Button()
         btn_copy.add_css_class("shelf-remove")
         btn_copy.set_hexpand(True)
-        lbl = Gtk.Label(label=preview or "[Contenido binario]")
+        lbl = Gtk.Label(label=preview or tr("clip_binary"))
         lbl.set_xalign(0.0)
         lbl.set_ellipsize(Pango.EllipsizeMode.END)
         lbl.set_max_width_chars(44)
@@ -145,7 +147,7 @@ class ClipboardModule(Gtk.Box):
             )
             proc.communicate(input=payload, timeout=1.5)
             if self._on_copied:
-                self._on_copied("📋 Copiado al portapapeles")
+                self._on_copied(tr("clip_copied_osd"))
         except Exception:
             pass
 

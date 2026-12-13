@@ -15,6 +15,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 from gi.repository import GLib, Gtk, Pango
 
+from services.i18n import tr
 from services.reminder_parser import parse_reminder
 
 REMINDERS_STORE = Path.home() / ".local" / "share" / "hyprperch" / "reminders.json"
@@ -100,7 +101,7 @@ class CalendarModule(Gtk.Box):
         lbl_plus.add_css_class("cal-input-plus")
 
         self._entry = Gtk.Entry()
-        self._entry.set_placeholder_text("call mum 6pm")
+        self._entry.set_placeholder_text(tr("cal_placeholder"))
         self._entry.set_hexpand(True)
         self._entry.add_css_class("cal-pill-entry")
         self._entry.connect("changed", lambda *_: self._update_preview())
@@ -122,7 +123,7 @@ class CalendarModule(Gtk.Box):
         self._lbl_month.set_hexpand(True)
         self._lbl_month.add_css_class("cal-month-title")
 
-        self._btn_today = Gtk.Button(label="Today")
+        self._btn_today = Gtk.Button(label=tr("cal_today"))
         self._btn_today.add_css_class("cal-today-btn")
         self._btn_today.connect("clicked", lambda *_: self._go_today())
 
@@ -234,11 +235,11 @@ class CalendarModule(Gtk.Box):
 
     def _relative_day_label(self, d: date, today: date) -> str:
         if d == today:
-            return "Today"
+            return tr("cal_today")
         if d == today + timedelta(days=1):
-            return "Tomorrow"
+            return tr("cal_tomorrow")
         if d == today - timedelta(days=1):
-            return "Yesterday"
+            return tr("cal_yesterday")
         return d.strftime("%d %b")
 
     def _refresh_day_panel(self) -> None:
@@ -246,9 +247,9 @@ class CalendarModule(Gtk.Box):
         today = date.today()
         iso_week = d.isocalendar()[1]
         self._lbl_big_day.set_text(str(d.day))
-        self._lbl_weekday.set_text(d.strftime("%A"))
+        self._lbl_weekday.set_text(d.strftime("%A").capitalize())
         rel = self._relative_day_label(d, today)
-        self._lbl_week_info.set_text(f"{rel} · W{iso_week:02d}")
+        self._lbl_week_info.set_text(tr("cal_week_fmt", rel=rel, week=iso_week))
 
         while child := self._rem_list_box.get_first_child():
             self._rem_list_box.remove(child)
@@ -257,7 +258,7 @@ class CalendarModule(Gtk.Box):
         day_items = [r for r in self._reminders if r.get("due", "").startswith(day_prefix)]
 
         if not day_items:
-            empty = Gtk.Label(label="Sin recordatorios para este día")
+            empty = Gtk.Label(label=tr("cal_empty_day"))
             empty.set_xalign(0.0)
             empty.add_css_class("section-muted")
             self._rem_list_box.append(empty)
@@ -302,7 +303,7 @@ class CalendarModule(Gtk.Box):
 
         today = date.today()
         self._lbl_month.set_text(
-            datetime(self._view_year, self._view_month, 1).strftime("%B %Y")
+            datetime(self._view_year, self._view_month, 1).strftime("%B %Y").capitalize()
         )
         self._btn_today.set_visible(
             self._selected_date != today
@@ -310,7 +311,7 @@ class CalendarModule(Gtk.Box):
             or self._view_year != today.year
         )
 
-        for col, hdr in enumerate(("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")):
+        for col, hdr in enumerate(tr("cal_dow").split(",")):
             lbl = Gtk.Label(label=hdr)
             lbl.add_css_class("cal-dow")
             self._grid.attach(lbl, col, 0, 1, 1)
@@ -362,9 +363,9 @@ class CalendarModule(Gtk.Box):
             if due <= now:
                 rem["notified"] = True
                 updated = True
-                title = rem.get("title", "Recordatorio")
+                title = rem.get("title", tr("cal_reminder_title"))
                 subprocess.Popen(
-                    ["notify-send", "-u", "critical", "-a", "HyprPerch", "⏰ Recordatorio", title],
+                    ["notify-send", "-u", "critical", "-a", "HyprPerch", tr("cal_reminder_notif"), title],
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                 )
