@@ -16,6 +16,8 @@ from gi.repository import GLib
 
 CACHE_DIR = Path.home() / ".cache" / "hyprperch" / "lyrics"
 _LRC_TAG_RE = re.compile(r"\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]")
+_TOPIC_RE = re.compile(r"\s*-\s*topic$", re.IGNORECASE)
+_HEADERS = {"User-Agent": "HyprPerch/1.0 (https://github.com/desktop-for-developer)"}
 
 
 def parse_lrc(lrc_text: str) -> list[tuple[float, str]]:
@@ -59,6 +61,10 @@ def _cache_path(artist: str, title: str) -> Path:
     return CACHE_DIR / f"{digest}.json"
 
 
+def _clean_artist(artist: str) -> str:
+    return _TOPIC_RE.sub("", (artist or "").strip()).strip()
+
+
 def fetch_lyrics_async(
     artist: str,
     title: str,
@@ -66,8 +72,8 @@ def fetch_lyrics_async(
 ) -> None:
     """Obtiene letras sincronizadas desde caché local o lrclib.net sin bloquear GTK."""
     clean_title = (title or "").strip()
-    clean_artist = (artist or "").strip()
-    track_key = f"{clean_artist}::{clean_title}"
+    clean_artist = _clean_artist(artist)
+    track_key = f"{(artist or '').strip()}::{clean_title}"
     if not clean_title:
         GLib.idle_add(callback, track_key, [])
         return
@@ -89,15 +95,29 @@ def fetch_lyrics_async(
                 {"artist_name": clean_artist, "track_name": clean_title}
             )
             url = f"https://lrclib.net/api/get?{params}"
-            req = urllib.request.Request(
-                url,
-                headers={"User-Agent": "HyprPerch/1.0 (https://github.com/desktop-for-developer)"},
-            )
+            req = urllib.request.Request(url, headers=_HEADERS)
             with urllib.request.urlopen(req, timeout=4.0) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 synced = data.get("syncedLyrics") or ""
         except Exception:
             synced = ""
+
+        if not synced:
+            try:
+                q = f"{clean_artist} {clean_title}".strip()
+                params = urllib.parse.urlencode({"q": q})
+                url = f"https://lrclib.net/api/search?{params}"
+                req = urllib.request.Request(url, headers=_HEADERS)
+                with urllib.request.urlopen(req, timeout=4.0) as resp:
+                    results = json.loads(resp.read().decode("utf-8"))
+                if isinstance(results, list):
+                    for item in results:
+                        cand = (item.get("syncedLyrics") or "") if isinstance(item, dict) else ""
+                        if cand:
+                            synced = cand
+                            break
+            except Exception:
+                pass
 
         try:
             CACHE_DIR.mkdir(parents=True, exist_ok=True)

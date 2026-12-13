@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import subprocess
+import threading
 import urllib.parse
+import urllib.request
 from pathlib import Path
 from typing import Callable
 
@@ -21,8 +24,31 @@ try:
 except Exception:
     AstalWp = None
 
+from services.i18n import tr
 from services.lyrics import fetch_lyrics_async, get_active_lines
 from widgets.wavy_seekbar import WavySeekBar
+
+COVER_CACHE_DIR = Path.home() / ".cache" / "hyprperch" / "covers"
+DEDICATED_MUSIC_HINTS = (
+    "ytm_rs",
+    "ytm-rs",
+    "yt music",
+    "youtube music",
+    "spotify",
+    "cantata",
+    "mpd",
+    "rhythmbox",
+    "amberol",
+    "elisa",
+    "strawberry",
+    "clementine",
+    "audacious",
+    "lollypop",
+    "gapless",
+    "tauon",
+    "vlc",
+    "mpv",
+)
 
 
 def _fmt_time(seconds: float) -> str:
@@ -73,12 +99,16 @@ class MusicModule(Gtk.Box):
         self._mpris = AstalMpris.Mpris.get_default()
         self._active_player: AstalMpris.Player | None = None
         self._player_sigs: list[int] = []
+        self._watched_sigs: dict[AstalMpris.Player, list[int]] = {}
+        self._usable_players: list[AstalMpris.Player] = []
+        self._preferred_bus = ""
         self._speaker = None
         self._updating_vol_ui = False
         self._expanded = False
         self._pos_timer_id = 0
         self._last_track_key = ""
         self._last_cover_path = ""
+        self._pending_cover_url = ""
         self._lyrics_lines: list[tuple[float, str]] = []
         self._lyrics_track_key = ""
         self._use_mpd_fallback = False
@@ -113,23 +143,31 @@ class MusicModule(Gtk.Box):
         self._cover_frame.append(self._cover_placeholder)
         top_row.append(self._cover_frame)
 
-        # Título + Artista
-        meta_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+        # Título + Artista + insignia de reproductor
+        meta_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         meta_box.set_hexpand(True)
         meta_box.set_valign(Gtk.Align.CENTER)
 
-        self._title_label = Gtk.Label(label="Sin reproducción activa")
+        self._btn_player_src = Gtk.Button(label="")
+        self._btn_player_src.add_css_class("player-source-btn")
+        self._btn_player_src.set_halign(Gtk.Align.START)
+        self._btn_player_src.set_tooltip_text(tr("music_switch_player_tip"))
+        self._btn_player_src.set_visible(False)
+        self._btn_player_src.connect("clicked", lambda *_: self._cycle_player())
+
+        self._title_label = Gtk.Label(label=tr("music_idle_title"))
         self._title_label.set_xalign(0.0)
         self._title_label.set_ellipsize(Pango.EllipsizeMode.END)
         self._title_label.set_max_width_chars(20)
         self._title_label.add_css_class("music-title")
 
-        self._artist_label = Gtk.Label(label="Abre un reproductor multimedia o Cantata")
+        self._artist_label = Gtk.Label(label=tr("music_idle_sub"))
         self._artist_label.set_xalign(0.0)
         self._artist_label.set_ellipsize(Pango.EllipsizeMode.END)
         self._artist_label.set_max_width_chars(22)
         self._artist_label.add_css_class("music-artist")
 
+        meta_box.append(self._btn_player_src)
         meta_box.append(self._title_label)
         meta_box.append(self._artist_label)
         top_row.append(meta_box)
@@ -291,20 +329,90 @@ class MusicModule(Gtk.Box):
             stderr=subprocess.DEVNULL,
         )
 
+    def _is_usable_player(self, p: AstalMpris.Player) -> bool:
+        try:
+            status = p.get_playback_status()
+            if status in (AstalMpris.PlaybackStatus.PLAYING, AstalMpris.PlaybackStatus.PAUSED):
+                return True
+            if (p.get_title() or "").strip():
+                return True
+            if bool(p.get_can_play()) and float(p.get_length() or 0.0) > 0.0:
+                return True
+        except Exception:
+            pass
+        return False
+
+    def _is_dedicated_music_player(self, p: AstalMpris.Player) -> bool:
+        blob = " ".join([
+            p.get_bus_name() or "",
+            p.get_entry() or "",
+            p.get_identity() or "",
+        ]).lower()
+        return any(hint in blob for hint in DEDICATED_MUSIC_HINTS)
+
+    def _score_player(self, p: AstalMpris.Player) -> int:
+        score = 0
+        try:
+            status = p.get_playback_status()
+            if status == AstalMpris.PlaybackStatus.PLAYING:
+                score += 1000
+            elif status == AstalMpris.PlaybackStatus.PAUSED:
+                score += 500
+            if (p.get_title() or "").strip():
+                score += 200
+            if self._preferred_bus and (p.get_bus_name() or "") == self._preferred_bus:
+                score += 120
+            if self._is_dedicated_music_player(p):
+                score += 80
+            if p is self._active_player:
+                score += 30
+        except Exception:
+            pass
+        return score
+
+    def _sync_watched_players(self, players: list[AstalMpris.Player]) -> None:
+        current_set = set(players)
+        for p in list(self._watched_sigs.keys()):
+            if p not in current_set:
+                for sid in self._watched_sigs.pop(p):
+                    try:
+                        p.disconnect(sid)
+                    except Exception:
+                        pass
+        for p in players:
+            if p not in self._watched_sigs:
+                sigs: list[int] = []
+                for prop in ("notify::playback-status", "notify::title", "notify::can-play"):
+                    sigs.append(p.connect(prop, lambda *_: self._refresh_players()))
+                self._watched_sigs[p] = sigs
+
+    def _cycle_player(self) -> None:
+        if len(self._usable_players) <= 1:
+            return
+        try:
+            idx = self._usable_players.index(self._active_player) if self._active_player in self._usable_players else -1
+        except ValueError:
+            idx = -1
+        nxt = self._usable_players[(idx + 1) % len(self._usable_players)]
+        self._preferred_bus = nxt.get_bus_name() or ""
+        self._refresh_players()
+
     def _refresh_players(self) -> None:
         players = list(self._mpris.get_players() or [])
-        chosen = None
-        for p in players:
-            if p.get_playback_status() == AstalMpris.PlaybackStatus.PLAYING:
-                chosen = p
-                break
-        if chosen is None and players:
-            chosen = players[0]
+        self._sync_watched_players(players)
+
+        usable = [p for p in players if self._is_usable_player(p)]
+        usable.sort(key=self._score_player, reverse=True)
+        self._usable_players = usable
+        chosen = usable[0] if usable else None
 
         if chosen is not self._active_player:
             if self._active_player is not None:
                 for sid in self._player_sigs:
-                    self._active_player.disconnect(sid)
+                    try:
+                        self._active_player.disconnect(sid)
+                    except Exception:
+                        pass
                 self._player_sigs.clear()
             self._active_player = chosen
             if chosen is not None:
@@ -319,9 +427,13 @@ class MusicModule(Gtk.Box):
                     self._player_sigs.append(
                         chosen.connect(prop, lambda *_: self._update_metadata_ui())
                     )
+                self._player_sigs.append(
+                    chosen.connect("notify::position", lambda *_: self._update_position_ui())
+                )
         self._update_metadata_ui()
 
-    def _resolve_cover_path(self, player: AstalMpris.Player) -> str | None:
+    def _resolve_cover(self, player: AstalMpris.Player) -> tuple[str | None, str | None]:
+        remote_url: str | None = None
         for getter in (player.get_cover_art, player.get_art_url):
             try:
                 val = getter()
@@ -332,21 +444,73 @@ class MusicModule(Gtk.Box):
             if val.startswith("file://"):
                 parsed = urllib.parse.urlparse(val)
                 path = urllib.parse.unquote(parsed.path)
+            elif val.startswith(("http://", "https://")):
+                remote_url = remote_url or val
+                cached = self._remote_cover_cache_path(val)
+                if cached.is_file() and cached.stat().st_size > 0:
+                    return str(cached), None
+                continue
             else:
                 path = val
             if Path(path).is_file():
-                return path
-        return None
+                return path, None
+        return None, remote_url
+
+    def _remote_cover_cache_path(self, url: str) -> Path:
+        digest = hashlib.sha1(url.encode("utf-8")).hexdigest()
+        return COVER_CACHE_DIR / f"{digest}.img"
+
+    def _download_cover_async(self, url: str) -> None:
+        if url == self._pending_cover_url:
+            return
+        self._pending_cover_url = url
+        cache_path = self._remote_cover_cache_path(url)
+
+        def _worker() -> None:
+            try:
+                COVER_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+                req = urllib.request.Request(
+                    url,
+                    headers={"User-Agent": "HyprPerch/1.0"},
+                )
+                with urllib.request.urlopen(req, timeout=4.0) as resp:
+                    data = resp.read()
+                if data:
+                    cache_path.write_bytes(data)
+                    GLib.idle_add(self._on_remote_cover_ready, url, str(cache_path))
+                    return
+            except Exception:
+                pass
+            GLib.idle_add(self._clear_pending_cover, url)
+
+        threading.Thread(target=_worker, name="HyprPerchCover", daemon=True).start()
+
+    def _clear_pending_cover(self, url: str) -> bool:
+        if self._pending_cover_url == url:
+            self._pending_cover_url = ""
+        return False
+
+    def _on_remote_cover_ready(self, url: str, path: str) -> bool:
+        if self._pending_cover_url == url:
+            self._pending_cover_url = ""
+        p = self._active_player
+        if p is not None and (p.get_art_url() or "") == url:
+            self._apply_cover_file(path)
+        return False
 
     def _update_metadata_ui(self) -> None:
         p = self._active_player
         if p is not None:
             self._use_mpd_fallback = False
-            title = (p.get_title() or "").strip() or (p.get_identity() or "Reproductor")
+            title = (p.get_title() or "").strip() or (p.get_identity() or tr("music_player_fallback"))
             artist = (p.get_artist() or "").strip()
             playing = p.get_playback_status() == AstalMpris.PlaybackStatus.PLAYING
-            cover = self._resolve_cover_path(p)
-            self._apply_track_state(title, artist, playing, cover)
+            local_cover, remote_url = self._resolve_cover(p)
+            src_name = (p.get_identity() or p.get_entry() or tr("music_player_fallback")).strip()
+            suffix = " ▾" if len(self._usable_players) > 1 else ""
+            self._btn_player_src.set_label(f"󰎆 {src_name}{suffix}")
+            self._btn_player_src.set_visible(True)
+            self._apply_track_state(title, artist, playing, local_cover, remote_url)
             return
 
         # Fallback MPD (Cantata / mpc)
@@ -371,40 +535,18 @@ class MusicModule(Gtk.Box):
                 ).decode("utf-8").strip()
                 t_part, _, a_part = fmt.partition("|||")
                 playing = "[playing]" in out
+                self._btn_player_src.set_label("󰎆 MPD")
+                self._btn_player_src.set_visible(True)
                 self._apply_track_state(t_part or title, a_part, playing, None)
                 return
         except Exception:
             pass
 
         self._use_mpd_fallback = False
+        self._btn_player_src.set_visible(False)
         self._apply_track_state("", "", False, None)
 
-    def _apply_track_state(
-        self, title: str, artist: str, playing: bool, cover_path: str | None
-    ) -> None:
-        if not title:
-            self._title_label.set_text("Sin reproducción activa")
-            self._artist_label.set_text("Abre un reproductor multimedia o Cantata")
-            self._btn_play.set_label("󰐊")
-            self._last_cover_path = ""
-            self._cover_picture.set_paintable(None)
-            self._cover_picture.set_visible(False)
-            self._cover_placeholder.set_visible(True)
-            self._seekbar.set_playing(False)
-            self._seekbar.set_progress(0.0)
-            self._seekbar.set_accent_rgb(None)
-            self._lbl_elapsed.set_text("0:00")
-            self._lbl_remain.set_text("-0:00")
-            self._lbl_lyric_curr.set_text("")
-            self._lbl_lyric_next.set_text("")
-            self._on_pill_update(False, "", False)
-            return
-
-        self._title_label.set_text(title)
-        self._artist_label.set_text(artist or "Artista desconocido")
-        self._btn_play.set_label("󰏤" if playing else "󰐊")
-        self._seekbar.set_playing(playing)
-
+    def _apply_cover_file(self, cover_path: str | None) -> None:
         if cover_path:
             if cover_path != self._last_cover_path:
                 self._last_cover_path = cover_path
@@ -427,17 +569,54 @@ class MusicModule(Gtk.Box):
             self._cover_placeholder.set_visible(True)
             self._seekbar.set_accent_rgb(None)
 
+    def _apply_track_state(
+        self,
+        title: str,
+        artist: str,
+        playing: bool,
+        cover_path: str | None,
+        remote_cover_url: str | None = None,
+    ) -> None:
+        if not title:
+            self._btn_player_src.set_visible(False)
+            self._title_label.set_text(tr("music_idle_title"))
+            self._artist_label.set_text(tr("music_idle_sub"))
+            self._btn_play.set_label("󰐊")
+            self._apply_cover_file(None)
+            self._seekbar.set_playing(False)
+            self._seekbar.set_progress(0.0)
+            self._seekbar.set_accent_rgb(None)
+            self._lbl_elapsed.set_text("0:00")
+            self._lbl_remain.set_text("-0:00")
+            self._lbl_lyric_curr.set_text("")
+            self._lbl_lyric_next.set_text("")
+            self._on_pill_update(False, "", False)
+            return
+
+        self._title_label.set_text(title)
+        self._artist_label.set_text(artist or tr("music_unknown_artist"))
+        self._btn_play.set_label("󰏤" if playing else "󰐊")
+        self._seekbar.set_playing(playing)
+
+        if cover_path:
+            self._apply_cover_file(cover_path)
+        else:
+            self._apply_cover_file(None)
+            if remote_cover_url:
+                self._download_cover_async(remote_cover_url)
+
         track_key = f"{artist}::{title}"
         changed = track_key != self._last_track_key
         if changed:
             self._last_track_key = track_key
             self._lyrics_lines = []
             self._lyrics_track_key = track_key
-            self._lbl_lyric_curr.set_text("Buscando letra..." if artist else "")
+            self._lbl_lyric_curr.set_text(tr("music_searching_lyrics") if artist else "")
             self._lbl_lyric_next.set_text("")
             if artist:
                 fetch_lyrics_async(artist, title, self._on_lyrics_ready)
 
+        self._update_position_ui()
         short_label = f"{title}" if not artist else f"{title} — {artist}"
         self._on_pill_update(playing, short_label, changed and playing)
 
