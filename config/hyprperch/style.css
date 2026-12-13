@@ -1,0 +1,614 @@
+/* =====================================================================
+   HyprPerch - Catppuccin Mocha + Sapphire (GTK4 CSS estricto)
+   ===================================================================== */
+
+window.hyprperch-window {
+    background-color: transparent;
+}
+
+.island-shell {
+    background-color: #181825;
+    border: 1px solid rgba(205, 214, 244, 0.16);
+    border-radius: 10px;
+    padding: 0 12px;
+    min-height: 30px;
+    color: #cdd6f4;
+    font-family: "Inter", "JetBrainsMono Nerd Font", "Noto Sans", sans-serif;
+    font-size: 10pt;
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.island-shell:hover {
+    background-color: #1e1e2e;
+    border-color: rgba(116, 199, 236, 0.42);
+}
+
+.island-shell.expanded,
+.island-shell.expanded:hover {
+    background-color: #181825;
+    border: 1px solid rgba(116, 199, 236, 0.34);
+    border-radius: 18px;
+    padding: 10px 14px 14px 14px;
+    box-shadow: 0 10px 28px rgba(17, 17, 27, 0.55);
+}
+
+.island-shell.drag-hover {
+    border-color: rgba(166, 227, 161, 0.70);
+    background-color: #1e1e2e;
+}
+
+/* --- Píldora colapsada --- */
+.pill-box {
+    min-height: 30px;
+}
+
+.pill-time {
+    font-family: "JetBrainsMono Nerd Font", "Inter", monospace;
+    font-weight: 700;
+    font-size: 9.5pt;
+    color: #cdd6f4;
+}
+
+.pill-date {
+    font-size: 9pt;
+    color: #a6adc8;
+}
+
+.pill-media-dot {
+    color: #74c7ec;
+    font-size: 9pt;
+}
+
+.pill-shelf-badge {
+    background-color: rgba(116, 199, 236, 0.18);
+    color: #74c7ec;
+    border: 1px solid rgba(116, 199, 236, 0.35);
+    border-radius: 8px;
+    padding: 0 6px;
+    font-size: 8.5pt;
+    font-weight: 600;
+}
+
+.pill-osd {
+    color: #f9e2af;
+    font-size: 9pt;
+    font-weight: 600;
+}
+
+.pill-rec-badge {
+    background-color: rgba(243, 139, 168, 0.24);
+    color: #f38ba8;
+    border: 1px solid rgba(243, 139, 168, 0.55);
+    border-radius: 10px;
+    padding: 0 7px;
+    min-height: 20px;
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 8.5pt;
+    font-weight: 700;
+}
+
+.pill-rec-badge:hover {
+    background-color: rgba(243, 139, 168, 0.38);
+}
+
+/* --- Cabecera de pestañas --- */
+.tabs-bar {
+    border-bottom: 1px solid rgba(205, 214, 244, 0.08);
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+}
+
+.tab-btn {
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    padding: 4px 7px;
+    color: #a6adc8;
+    font-family: "JetBrainsMono Nerd Font", "Inter", sans-serif;
+    font-size: 8.8pt;
+    min-height: 24px;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.tab-btn:hover {
+    background-color: rgba(49, 50, 68, 0.65);
+    color: #cdd6f4;
+}
+
+.tab-btn.active {
+    background-color: rgba(116, 199, 236, 0.18);
+    border-color: rgba(116, 199, 236, 0.42);
+    color: #74c7ec;
+}
+
+.icon-btn {
+    background-color: rgba(49, 50, 68, 0.55);
+    border: 1px solid rgba(205, 214, 244, 0.10);
+    border-radius: 9px;
+    padding: 4px 9px;
+    color: #cdd6f4;
+    min-height: 26px;
+}
+
+.icon-btn:hover {
+    background-color: rgba(116, 199, 236, 0.20);
+    border-color: rgba(116, 199, 236, 0.40);
+    color: #74c7ec;
+}
+
+.icon-btn.accent {
+    background-color: rgba(116, 199, 236, 0.24);
+    border-color: rgba(116, 199, 236, 0.50);
+    color: #89dceb;
+}
+
+.icon-btn.danger:hover {
+    background-color: rgba(243, 139, 168, 0.22);
+    border-color: rgba(243, 139, 168, 0.45);
+    color: #f38ba8;
+}
+
+.pin-btn.pinned {
+    background-color: rgba(203, 166, 247, 0.22);
+    border-color: rgba(203, 166, 247, 0.45);
+    color: #cba6f7;
+}
+
+/* --- Música --- */
+.cover-frame {
+    background-color: rgba(49, 50, 68, 0.70);
+    border: 1px solid rgba(205, 214, 244, 0.12);
+    border-radius: 12px;
+    min-width: 58px;
+    min-height: 58px;
+}
+
+.music-title {
+    font-size: 11.5pt;
+    font-weight: 700;
+    color: #cdd6f4;
+}
+
+.music-artist {
+    font-size: 9.5pt;
+    color: #a6adc8;
+}
+
+.music-time {
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 8.5pt;
+    color: #a6adc8;
+}
+
+.lyrics-current {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #cdd6f4;
+}
+
+.lyrics-next {
+    font-size: 8.5pt;
+    color: #7f849c;
+}
+
+scale trough {
+    background-color: rgba(205, 214, 244, 0.16);
+    border-radius: 4px;
+    min-height: 5px;
+}
+
+scale highlight {
+    background-color: #74c7ec;
+    border-radius: 4px;
+}
+
+scale slider {
+    background-color: #cdd6f4;
+    border-radius: 6px;
+    min-width: 12px;
+    min-height: 12px;
+    margin: 0;
+}
+
+/* --- File Shelf --- */
+.shelf-dropzone {
+    background-color: rgba(49, 50, 68, 0.35);
+    border: 1px dashed rgba(116, 199, 236, 0.35);
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.shelf-tile {
+    background-color: rgba(49, 50, 68, 0.58);
+    border: 1px solid rgba(205, 214, 244, 0.12);
+    border-radius: 11px;
+    padding: 8px;
+    min-width: 108px;
+}
+
+.shelf-tile:hover {
+    background-color: rgba(69, 71, 90, 0.72);
+    border-color: rgba(116, 199, 236, 0.45);
+}
+
+.shelf-name {
+    font-size: 8.5pt;
+    color: #cdd6f4;
+}
+
+.shelf-remove {
+    background-color: transparent;
+    border: none;
+    color: #a6adc8;
+    padding: 0 4px;
+    min-height: 18px;
+    min-width: 18px;
+}
+
+.shelf-remove:hover {
+    color: #f38ba8;
+}
+
+/* --- Calendario y Recordatorios --- */
+.cal-big-day {
+    font-size: 34pt;
+    font-weight: 800;
+    color: #ffffff;
+    margin-right: 2px;
+}
+
+.cal-weekday {
+    font-size: 11.5pt;
+    font-weight: 700;
+    color: #5ad4e6;
+}
+
+.cal-meta {
+    font-size: 9pt;
+    color: #a6adc8;
+}
+
+.cal-clock {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.cal-month-title {
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.cal-dow {
+    font-size: 8pt;
+    font-weight: 600;
+    color: #9399b2;
+    padding-bottom: 2px;
+}
+
+.cal-nav-btn {
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 2px 7px;
+    color: #cdd6f4;
+    min-height: 22px;
+}
+
+.cal-nav-btn:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+.cal-today-btn {
+    background-color: rgba(255, 255, 255, 0.10);
+    border: none;
+    border-radius: 12px;
+    padding: 2px 10px;
+    color: #ffffff;
+    font-size: 8.5pt;
+    font-weight: 600;
+    min-height: 22px;
+}
+
+.cal-today-btn:hover {
+    background-color: rgba(90, 212, 230, 0.25);
+}
+
+.cal-day {
+    background-color: transparent;
+    border: none;
+    border-radius: 999px;
+    padding: 0;
+    min-width: 28px;
+    min-height: 28px;
+    font-size: 8.5pt;
+    color: #e6e9ef;
+}
+
+.cal-day:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+.cal-day.muted {
+    color: #585b70;
+}
+
+.cal-day.selected {
+    background-color: rgba(205, 214, 244, 0.18);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.cal-day.today {
+    background-color: #5ad4e6;
+    color: #11111b;
+    font-weight: 700;
+}
+
+.cal-dot {
+    color: #5ad4e6;
+    font-size: 7pt;
+    font-weight: bold;
+    margin-bottom: 1px;
+}
+
+.cal-dot-dark {
+    color: #11111b;
+    font-size: 7pt;
+    font-weight: bold;
+    margin-bottom: 1px;
+}
+
+.rem-row {
+    background-color: transparent;
+    border: none;
+    border-radius: 7px;
+    padding: 3px 4px;
+}
+
+.rem-row:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.rem-bell {
+    color: #5ad4e6;
+    font-size: 9.5pt;
+}
+
+.rem-time {
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 9pt;
+}
+
+.rem-title {
+    color: #cdd6f4;
+    font-size: 9pt;
+}
+
+.rem-preview {
+    font-size: 8.5pt;
+    color: #a6e3a1;
+}
+
+.cal-input-pill {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(205, 214, 244, 0.08);
+    border-radius: 18px;
+    padding: 3px 12px;
+}
+
+.cal-input-plus {
+    color: #5ad4e6;
+    font-size: 11pt;
+    font-weight: 600;
+}
+
+entry.cal-pill-entry,
+entry.cal-pill-entry:focus {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    outline-width: 0;
+    padding: 2px 4px;
+    color: #cdd6f4;
+    font-size: 9.5pt;
+    min-height: 20px;
+}
+
+.dark-entry {
+    background-color: rgba(49, 50, 68, 0.65);
+    border: 1px solid rgba(205, 214, 244, 0.14);
+    border-radius: 10px;
+    padding: 5px 10px;
+    color: #cdd6f4;
+}
+
+.dark-entry:focus {
+    border-color: rgba(116, 199, 236, 0.60);
+}
+
+/* --- Portapapeles y Notas --- */
+.clip-row {
+    background-color: rgba(49, 50, 68, 0.48);
+    border: 1px solid rgba(205, 214, 244, 0.08);
+    border-radius: 9px;
+    padding: 5px 9px;
+}
+
+.clip-row:hover {
+    background-color: rgba(69, 71, 90, 0.68);
+    border-color: rgba(116, 199, 236, 0.40);
+}
+
+.notes-view {
+    background-color: rgba(49, 50, 68, 0.45);
+    border: 1px solid rgba(205, 214, 244, 0.12);
+    border-radius: 10px;
+    padding: 8px;
+    color: #cdd6f4;
+    font-family: "Inter", sans-serif;
+    font-size: 9.5pt;
+}
+
+.section-muted {
+    font-size: 8.5pt;
+    color: #a6adc8;
+}
+
+/* --- Tools (Capturas, Grabador, Conversor) --- */
+.tool-card {
+    background-color: #212234;
+    border: 1px solid rgba(205, 214, 244, 0.10);
+    border-radius: 14px;
+    padding: 10px;
+}
+
+.tool-card.drop-hover {
+    border-color: rgba(116, 199, 236, 0.70);
+    background-color: rgba(116, 199, 236, 0.12);
+}
+
+.tool-card-title {
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.tool-sub-title {
+    font-size: 8.5pt;
+    font-weight: 600;
+    color: #bac2de;
+}
+
+.tool-shortcut {
+    font-size: 8pt;
+    color: #9399b2;
+}
+
+.tool-folder-btn {
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 2px 6px;
+    min-height: 22px;
+    min-width: 22px;
+    color: #bac2de;
+}
+
+.tool-folder-btn:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+}
+
+.tool-mini-toggle {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: none;
+    border-radius: 8px;
+    padding: 2px 7px;
+    min-height: 22px;
+    color: #74c7ec;
+    font-size: 8.5pt;
+}
+
+.tool-mini-toggle:checked {
+    background-color: rgba(116, 199, 236, 0.22);
+    color: #89dceb;
+}
+
+.tool-pill-btn {
+    background-color: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(205, 214, 244, 0.08);
+    border-radius: 14px;
+    padding: 5px 10px;
+    min-height: 28px;
+    color: #ffffff;
+    font-size: 9pt;
+    font-weight: 600;
+}
+
+.tool-pill-btn:hover {
+    background-color: rgba(116, 199, 236, 0.22);
+    border-color: rgba(116, 199, 236, 0.45);
+}
+
+.tool-pill-btn.rec-btn {
+    color: #f38ba8;
+    font-size: 8.5pt;
+}
+
+.tool-pill-btn.rec-btn:hover {
+    background-color: rgba(243, 139, 168, 0.20);
+    border-color: rgba(243, 139, 168, 0.45);
+}
+
+.tool-pill-btn.rec-active {
+    background-color: rgba(243, 139, 168, 0.30);
+    border-color: rgba(243, 139, 168, 0.65);
+    color: #ffffff;
+}
+
+.thumb-slot {
+    background-color: rgba(17, 17, 27, 0.45);
+    border: 1px solid rgba(205, 214, 244, 0.10);
+    border-radius: 10px;
+    min-height: 56px;
+}
+
+.thumb-slot:hover {
+    border-color: rgba(116, 199, 236, 0.55);
+}
+
+.thumb-empty {
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
+.thumb-video-badge {
+    background-color: rgba(17, 17, 27, 0.78);
+    color: #f38ba8;
+    border-radius: 6px;
+    padding: 1px 5px;
+    font-size: 8pt;
+}
+
+.convert-empty {
+    border: 1px dashed rgba(205, 214, 244, 0.16);
+    border-radius: 10px;
+    padding: 10px;
+}
+
+.convert-filename {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+button.convert-sub {
+    background-color: transparent;
+    border: none;
+    padding: 0 2px;
+    min-height: 18px;
+    font-size: 8.5pt;
+    color: #a6adc8;
+}
+
+button.convert-sub:hover {
+    color: #74c7ec;
+}
+
+.format-pill {
+    background-color: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(205, 214, 244, 0.08);
+    border-radius: 14px;
+    padding: 4px 12px;
+    min-height: 26px;
+    color: #ffffff;
+    font-size: 8.8pt;
+    font-weight: 600;
+}
+
+.format-pill:hover {
+    background-color: rgba(116, 199, 236, 0.25);
+    border-color: rgba(116, 199, 236, 0.50);
+}

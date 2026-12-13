@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Lanzador de HyprPerch (Dynamic Island en GTK4 + gtk4-layer-shell)
+set -euo pipefail
+
+PID_FILE="/tmp/hyprperch_${USER}.pid"
+LOG_FILE="/tmp/hyprperch_${USER}.log"
+
+is_alive() {
+    [ -f "$PID_FILE" ] || return 1
+    local pid
+    pid=$(cat "$PID_FILE" 2>/dev/null || true)
+    [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null
+}
+
+stop_instance() {
+    if is_alive; then
+        local pid
+        pid=$(cat "$PID_FILE")
+        kill "$pid" 2>/dev/null || true
+        for _ in $(seq 1 20); do
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 0.1
+        done
+        kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null || true
+    fi
+    rm -f "$PID_FILE"
+}
+
+resolve_config_dir() {
+    if [ -f "$HOME/.config/hyprperch/main.py" ]; then
+        printf '%s\n' "$HOME/.config/hyprperch"
+    else
+        local repo_dir
+        repo_dir="$(cd "$(dirname "$0")/.." && pwd)"
+        printf '%s\n' "$repo_dir/config/hyprperch"
+    fi
+}
+
+start_instance() {
+    if is_alive; then
+        exit 0
+    fi
+    rm -f "$PID_FILE"
+    local config_dir
+    config_dir="$(resolve_config_dir)"
+    if [ ! -f "$config_dir/main.py" ]; then
+        echo "Error: no se encontró $config_dir/main.py" >&2
+        exit 1
+    fi
+    # libgtk4-layer-shell debe precargarse antes de libwayland-client en Python
+    export LD_PRELOAD="/usr/lib/libgtk4-layer-shell.so${LD_PRELOAD:+:$LD_PRELOAD}"
+    # Renderizado Cairo por CPU (evita ~60-80 MB de buffers GPU Mesa/Vulkan; Hyprland hace el blur)
+    export GSK_RENDERER="${GSK_RENDERER:-cairo}"
+    export PYTHONDONTWRITEBYTECODE=1
+    exec python3 -OO "$config_dir/main.py" >>"$LOG_FILE" 2>&1
+}
+
+CMD="${1:-start}"
+case "$CMD" in
+    toggle)
+        if is_alive; then
+            kill -USR1 "$(cat "$PID_FILE")"
+            exit 0
+        fi
+        start_instance
+        ;;
+    tab)
+        if is_alive; then
+            printf '%s' "${2:-music}" > "/tmp/hyprperch_${USER}.cmd"
+            kill -USR1 "$(cat "$PID_FILE")"
+            exit 0
+        fi
+        start_instance
+        ;;
+    stop|quit)
+        stop_instance
+        ;;
+    restart)
+        stop_instance
+        start_instance
+        ;;
+    start)
+        start_instance
+        ;;
+    *)
+        echo "Uso: $0 [start|stop|restart|toggle]" >&2
+        exit 1
+        ;;
+esac
