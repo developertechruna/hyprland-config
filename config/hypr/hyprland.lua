@@ -352,91 +352,187 @@ hl.window_rule({
     no_focus = true,
 })
 
--- Eclipse IDE
+-- Abrir cada ventana nueva (no flotante ni modal) en un espacio de trabajo vacío del monitor actual
+-- Debe ir ANTES de las reglas flotantes para que éstas puedan anularla con workspace = "unset"
+hl.window_rule({
+    name = "new-window-empty-workspace",
+    match = { float = false, modal = false },
+    workspace = "emptym",
+})
+
+-- ---------------------------------------------------------------------
+-- Grupo A: Modales, Portales, Autenticación y Diálogos del Sistema
+-- ---------------------------------------------------------------------
+hl.window_rule({
+    name = "modal-dialogs",
+    match = { modal = true },
+    float = true,
+    center = true,
+    workspace = "unset",
+})
+hl.window_rule({
+    name = "xdg-portals-and-pickers",
+    match = { class = "^(xdg-desktop-portal-gtk|xdg-desktop-portal-hyprland|xdg-desktop-portal-kde|hyprland-share-picker)$" },
+    float = true,
+    center = true,
+    workspace = "unset",
+})
+hl.window_rule({
+    name = "auth-agents",
+    match = { class = "^(polkit-gnome-authentication-agent-1|gcr-prompter|gcr-viewer|org\\.gnupg\\.pinentry.*|pinentry.*)$" },
+    float = true,
+    center = true,
+    workspace = "unset",
+})
+hl.window_rule({
+    name = "script-dialogs",
+    match = { class = "^(zenity|org\\.gnome\\.Zenity|yad|kdialog)$" },
+    float = true,
+    center = true,
+    workspace = "unset",
+})
+hl.window_rule({
+    name = "generic-file-dialogs",
+    match = { title = "^(Open File|Open Files|Open Folder|Save File|Save As|Save Image|Choose Files|Select File|Select Folder|File Upload|Enter name of file to save to.*|Abrir archivo|Abrir carpeta|Guardar archivo|Guardar como|Seleccionar archivo|Seleccionar carpeta|Subir archivo)$" },
+    float = true,
+    center = true,
+    workspace = "unset",
+})
+
+-- ---------------------------------------------------------------------
+-- Grupo B: IDEs y Herramientas de Desarrollo
+-- ---------------------------------------------------------------------
 hl.window_rule({
     name = "eclipse-dialogs",
     match = {
         class = "^([Ee]clipse)$",
-        title = "^(.*)(Dialog|Properties|Preferences|Wizard|Settings|New|Open|Save|Select|Progress|Confirm|Find|Search|Replace|Refactor|Rename|Git|Commit|Push|Pull|Merge|Update|Error|Warning|Information).*$",
+        title = "^(.*)(Dialog|Properties|Preferences|Wizard|Settings|New|Open|Save|Select|Progress|Confirm|Find|Search|Replace|Refactor|Rename|Git|Commit|Push|Pull|Merge|Update|Error|Warning|Information|Attention|Question|Delete|Create|Export|Import|Install|Launch|Debug).*$",
     },
     float = true,
     center = true,
+    workspace = "unset",
 })
 hl.window_rule({
     name = "eclipse-select",
     match = { class = "^([Ee]clipse)$", title = "^(Select).*$" },
     float = true,
     center = true,
+    workspace = "unset",
 })
 hl.window_rule({
     name = "eclipse-progress",
     match = { class = "^([Ee]clipse)$", title = "^(Progress).*$" },
     float = true,
     center = true,
+    workspace = "unset",
 })
 hl.window_rule({
     name = "eclipse-confirm",
     match = { class = "^([Ee]clipse)$", title = "^(Confirm).*$" },
     float = true,
     center = true,
+    workspace = "unset",
 })
 
--- Antigravity IDE
 hl.window_rule({
-    name = "code-url-handler",
-    match = { class = "^(code-url-handler)$" },
+    name = "ide-url-handlers",
+    match = { class = "^(code-url-handler|code-oss-url-handler|cursor-url-handler|antigravity-ide-url-handler)$" },
     float = true,
+    workspace = "unset",
 })
 hl.window_rule({
-    name = "antigravity-ide-dialogs",
+    name = "vscode-like-dialogs",
     match = {
-        class = "^(antigravity-ide)$",
-        title = "^(Open Folder|Open File|Save As|Confirm|Preferences|Settings).*$",
+        class = "^(antigravity-ide|code-oss|code|cursor)$",
+        title = "^(Open Folder|Open File|Open Workspace|Save As|Save File|Confirm|Preferences|Settings|Select .*)$",
     },
     float = true,
     center = true,
+    workspace = "unset",
 })
 
--- Thunar
+hl.window_rule({
+    name = "dbeaver-dialogs",
+    match = {
+        class = "^([Dd][Bb]eaver)$",
+        title = "^(.*)(Connection|Driver|Preferences|Properties|Export|Import|Confirm|Delete|Rename|Edit|New|Open|Save|Error|Warning|Progress|Filter|Find|Replace|About|Update|Certificate|Password|Authentication).*$",
+    },
+    float = true,
+    center = true,
+    workspace = "unset",
+})
+
+-- ---------------------------------------------------------------------
+-- Grupo C: Gestor de Archivos, Mensajería, Navegadores y Ofimática
+-- ---------------------------------------------------------------------
 hl.window_rule({
     name = "thunar-dialogs",
     match = {
         class = "^([Tt]hunar)$",
-        title = "^(.*)(Dialog|Properties|Propiedades|Preferences|Preferencias|Progress|Progreso|Conflict|Conflicto|Confirm|Confirmar|Create|Crear|Rename|Renombrar|Choose|Select|Seleccionar|Open|Abrir|Save|Guardar|Extract|Extraer|Error|Warning|Advertencia|Copying|Moving|Deleting|Eliminar).*$",
+        title = "negative:^(.+ - Thunar|[Tt]hunar)$",
     },
     float = true,
     center = true,
+    workspace = "unset",
 })
-
--- Utilidades flotantes
-hl.window_rule({ match = { class = "^(org.pulseaudio.pavucontrol)$" }, float = true })
-hl.window_rule({ match = { class = "^(nm-connection-editor)$" },      float = true })
-hl.window_rule({ match = { class = "^(blueman-manager)$" },           float = true })
-hl.window_rule({ match = { class = "^(blueman-adapters)$" },          float = true })
-hl.window_rule({ match = { class = "^(nm-applet)$" },                  float = true })
-
 hl.window_rule({
-    name = "floating-terminal",
-    match = { class = "^(floating_terminal)$" },
+    name = "thunar-tools",
+    match = { class = "^(thunar-settings|thunar-volman-settings)$" },
     float = true,
     center = true,
-    size = "750 500",
+    workspace = "unset",
 })
 
 hl.window_rule({
-    name = "nm-openconnect",
-    match = { class = "^(nm-openconnect-auth-dialog)$" },
+    name = "zapzap-dialogs",
+    match = {
+        class = "^(com\\.rtosta\\.zapzap)$",
+        title = "negative:^(ZapZap)$",
+    },
     float = true,
     center = true,
-    size = "550 450",
+    workspace = "unset",
 })
 
 hl.window_rule({
-    name = "vokoscreen",
-    match = { class = "^([Vv]okoscreen.*)$" },
+    name = "thunderbird-dialogs",
+    match = {
+        class = "^(thunderbird|org\\.mozilla\\.Thunderbird)$",
+        title = "^(Write:|Redactar:|Calendar Reminders|Recordatorios|About Mozilla Thunderbird|Password Required|Confirm|Delete|Attach|Adjuntar).*$",
+    },
     float = true,
     center = true,
-    size = "500 700",
+    workspace = "unset",
+})
+
+hl.window_rule({
+    name = "picture-in-picture",
+    match = { title = "^(.*)(Picture-in-Picture|Picture-in-picture|Picture in picture|Imagen en imagen)(.*)$" },
+    float = true,
+    pin = true,
+    size = "450 255",
+    workspace = "unset",
+})
+hl.window_rule({
+    name = "firefox-popups",
+    match = {
+        class = "^(firefox|librewolf)$",
+        title = "^(Library|About Mozilla Firefox|Page Info|Extension:.*)$",
+    },
+    float = true,
+    center = true,
+    workspace = "unset",
+})
+
+hl.window_rule({
+    name = "libreoffice-dialogs",
+    match = {
+        class = "^(soffice|libreoffice.*)$",
+        title = "^(.*)(Open|Abrir|Save|Guardar|Confirm|Properties|Choose|Select|Seleccionar|Warning|Error|Attention|Delete|Replace|Print|Imprimir|Export|Exportar|PDF Options|Password|Contraseña|Recovery|Recuperación|Text Import|Importación de texto).*$",
+    },
+    float = true,
+    center = true,
+    workspace = "unset",
 })
 
 hl.window_rule({
@@ -447,32 +543,64 @@ hl.window_rule({
     },
     float = true,
     center = true,
+    workspace = "unset",
 })
 
+-- ---------------------------------------------------------------------
+-- Grupo D: Utilidades Compactas del Sistema (siempre flotantes en workspace actual)
+-- ---------------------------------------------------------------------
+hl.window_rule({ match = { class = "^(org\\.pulseaudio\\.pavucontrol)$" }, float = true, center = true, workspace = "unset" })
+hl.window_rule({ match = { class = "^(nm-connection-editor)$" },         float = true, center = true, workspace = "unset" })
+hl.window_rule({ match = { class = "^(nm-applet)$" },                     float = true, center = true, workspace = "unset" })
+hl.window_rule({ match = { class = "^(blueman-.*)$" },                    float = true, center = true, workspace = "unset" })
+
 hl.window_rule({
-    name = "picture-in-picture",
-    match = { title = "^(.*)(Picture-in-Picture|Picture-in-picture|Picture in picture|Imagen en imagen)(.*)$" },
+    name = "nm-openconnect",
+    match = { class = "^(nm-openconnect-auth-dialog)$" },
     float = true,
-    pin = true,
-    size = "450 255",
+    center = true,
+    size = "550 450",
+    workspace = "unset",
 })
-
 hl.window_rule({
-    name = "libreoffice-dialogs",
+    name = "stoken-gui",
+    match = { class = "^(stoken-gui)$" },
+    float = true,
+    center = true,
+    workspace = "unset",
+})
+hl.window_rule({
+    name = "floating-terminal",
+    match = { class = "^(floating_terminal)$" },
+    float = true,
+    center = true,
+    size = "750 500",
+    workspace = "unset",
+})
+hl.window_rule({
+    name = "xfce4-terminal-prefs",
     match = {
-        class = "^(soffice|libreoffice.*)$",
-        title = "^(Open|Abrir|Save|Guardar|Save As|Guardar como|Confirm|Properties|Choose|Select|Select a File|Seleccionar un archivo)$",
+        class = "^(xfce4-terminal)$",
+        title = "^(Terminal Preferences|Preferencias de la terminal|Preferences|Preferencias)$",
     },
     float = true,
     center = true,
+    workspace = "unset",
 })
-
+hl.window_rule({
+    name = "xfce4-about",
+    match = { class = "^(xfce4-about)$" },
+    float = true,
+    center = true,
+    workspace = "unset",
+})
 hl.window_rule({
     name = "xfce4-appfinder",
     match = { class = "^(xfce4-appfinder)$" },
     float = true,
     center = true,
     size = "800 500",
+    workspace = "unset",
 })
 hl.window_rule({
     name = "appfinder-title",
@@ -480,8 +608,94 @@ hl.window_rule({
     float = true,
     center = true,
     size = "800 500",
+    workspace = "unset",
+})
+hl.window_rule({
+    name = "system-config-printer",
+    match = { class = "^(system-config-printer|scp-dbus-service\\.py)$" },
+    float = true,
+    center = true,
+    workspace = "unset",
+})
+hl.window_rule({
+    name = "vokoscreen",
+    match = { class = "^([Vv]okoscreen.*)$" },
+    float = true,
+    center = true,
+    size = "500 700",
+    workspace = "unset",
+})
+hl.window_rule({
+    name = "kooha",
+    match = { class = "^(io\\.github\\.seadve\\.Kooha|kooha)$" },
+    float = true,
+    center = true,
+    workspace = "unset",
+})
+hl.window_rule({
+    name = "flameshot",
+    match = { class = "^(flameshot|org\\.flameshot\\.Flameshot)$" },
+    float = true,
+    center = true,
+    workspace = "unset",
+})
+hl.window_rule({
+    name = "swappy",
+    match = { class = "^(swappy)$" },
+    float = true,
+    center = true,
+    workspace = "unset",
+})
+hl.window_rule({
+    name = "satty",
+    match = { class = "^(com\\.gabm\\.satty)$" },
+    float = true,
+    center = true,
+    workspace = "unset",
+})
+hl.window_rule({
+    name = "trayscale",
+    match = { class = "^(dev\\.deedles\\.Trayscale)$" },
+    float = true,
+    center = true,
+    size = "480 600",
+    workspace = "unset",
+})
+hl.window_rule({
+    name = "xarchiver",
+    match = { class = "^([Xx]archiver)$" },
+    float = true,
+    center = true,
+    workspace = "unset",
+})
+hl.window_rule({
+    name = "image-roll",
+    match = { class = "^(image-roll|com\\.github\\.weclaw1\\.ImageRoll)$" },
+    float = true,
+    center = true,
+    size = "1000 700",
+    workspace = "unset",
+})
+hl.window_rule({
+    name = "gigolo",
+    match = { class = "^(gigolo)$" },
+    float = true,
+    center = true,
+    size = "700 450",
+    workspace = "unset",
+})
+hl.window_rule({
+    name = "catfish",
+    match = { class = "^(catfish|org\\.xfce\\.Catfish)$" },
+    float = true,
+    center = true,
+    size = "800 550",
+    workspace = "unset",
 })
 
+-- ---------------------------------------------------------------------
+-- Grupo E: Estética de Terminales (se mantienen en nuevo workspace vacío)
+-- ---------------------------------------------------------------------
 hl.window_rule({
     name = "terminal-opacity-xfce",
     match = { class = "^(xfce4-terminal)$" },
@@ -491,43 +705,6 @@ hl.window_rule({
     name = "terminal-opacity-kitty",
     match = { class = "^(kitty)$" },
     opacity = "0.94 0.88",
-})
-
-hl.window_rule({
-    name = "swappy",
-    match = { class = "^(swappy)$" },
-    float = true,
-    center = true,
-})
-
-hl.window_rule({
-    name = "satty",
-    match = { class = "^(com\\.gabm\\.satty)$" },
-    float = true,
-    center = true,
-})
-
-hl.window_rule({
-    name = "trayscale",
-    match = { class = "^(dev\\.deedles\\.Trayscale)$" },
-    float = true,
-    center = true,
-    size = "480 600",
-})
-
--- Xarchiver (gestor de archivos comprimidos y sus diálogos)
-hl.window_rule({
-    name = "xarchiver",
-    match = { class = "^([Xx]archiver)$" },
-    float = true,
-    center = true,
-})
-
--- Abrir cada ventana nueva (no flotante) en un espacio de trabajo vacío del monitor actual
-hl.window_rule({
-    name = "new-window-empty-workspace",
-    match = { float = false },
-    workspace = "emptym",
 })
 
 -- Reglas de capas (Layer Rules para Waybar, Rofi, hyprlauncher y SwayNC)
